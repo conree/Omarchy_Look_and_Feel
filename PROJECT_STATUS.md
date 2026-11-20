@@ -9,7 +9,8 @@ after the idle time. A first 15-minute idle test did not start it because
 Omarchy's Stay Awake indicator was on (since 05:33); the launcher's idle path
 was traced live to that check, and the owner then confirmed it working with Stay
 Awake off. The owner authorized a handoff, commit, push, and Marketplace
-revision. See [release notes](RELEASE_NOTES_0.3.7.md) and
+revision. Marketplace request: omacom/omarchy-plugin-marketplace#15457
+(target `23b5877`). See [release notes](RELEASE_NOTES_0.3.7.md) and
 [validation](RELEASE_VALIDATION.md). Unrelated working-tree documents remain
 excluded.
 

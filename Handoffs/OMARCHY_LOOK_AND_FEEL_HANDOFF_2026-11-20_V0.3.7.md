@@ -94,7 +94,12 @@ listing shows v0.3.7. A write-authorized maintainer must apply
 documented `sudo`/`pkexec`/pacman capabilities. The screensaver adds no
 privileged operation.
 
-The new issue's number is recorded in `PROJECT_STATUS.md` after creation.
+Filed 2026-11-20: https://github.com/omacom/omarchy-plugin-marketplace/issues/15457
+(target `23b58776fd37247a0b19bd3da73c0d41709a8cc2`, tag `v0.3.7`), with the
+"New in this Release" comment. GitHub release:
+https://github.com/conree/Omarchy_Look_and_Feel/releases/tag/v0.3.7. This
+record was committed after the target and held back from the push until the bot
+had validated, so that remote HEAD matched the target while it checked.
 
 ## Independent review findings not acted on
 
