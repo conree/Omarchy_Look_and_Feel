@@ -101,6 +101,48 @@ https://github.com/conree/Omarchy_Look_and_Feel/releases/tag/v0.3.7. This
 record was committed after the target and held back from the push until the bot
 had validated, so that remote HEAD matched the target while it checked.
 
+Status at end of session (2026-11-20):
+
+- The bot validated `23b5877`: source, plugin ID and Quattro compatibility passed.
+  The security baseline reported `review-required` for the same README
+  `sudo pacman`/`sudo install` lines, `boot_unlock.py`'s `pkexec` check, and the
+  pacman wording in `font_application_inventory.py`. Nothing new.
+- The owner asked for a maintainer review request. It was posted, tagging
+  HANCORE-linux and listing how 0.3.7 fixes the 13 November findings:
+  https://github.com/omacom/omarchy-plugin-marketplace/issues/15457#issuecomment-7042248391
+- Not yet approved or published.
+
+## Unpushed local commits
+
+`main` has no upstream configured. These commits are local only, held back so
+that the remote HEAD stays at the Marketplace target `23b5877` until approval:
+
+- `b0f9492` Handoff: record v0.3.7 Marketplace request #15457
+- `498caf6` Tests: repair appearance-result and icon-panel fixtures
+- the commit that contains this end-of-session update
+
+A dry run of `git -C ~/Projects/Omarchy_Plugins/Look_and_Feel push` showed it
+pushes all of them to `origin/main` and sets the upstream. Run it only after the
+bot reports `Updated and verified`.
+
+## Test fixture repair (after the tag)
+
+- `check_appearance_result.js` ended its slice of `finishAppearanceAction` at
+  `\n  Process {`. `c951632` renamed that to `BoundedProcess {`, so the slice ran
+  to the end of the file and failed to parse. It now ends at the next top-level
+  member (two-space indent). The completion-order checks run again.
+- `check_icon_panel.js` lacked `appearanceActionStatuses`, which
+  `applyAllSelectedSettings` reads since the background-first change (v0.3.5).
+  The fixture now supplies a present-wallpaper status.
+- `Panel.qml` is unchanged; both tests pass. A mutation check on a scratch copy
+  confirmed each still fails under seeded faults: completion before both streams
+  finish, malformed success accepted, the Icons step dropped, and Background
+  always moved first. 43 of 44 programs pass; `check_wayland_clipboard.py`
+  needs a live session (`--runtime-dir`) and was not rerun.
+- The `v0.3.7` tag and the GitHub release predate this repair, so the release
+  notes still describe the two fixtures as failing. That is accurate for the
+  tagged revision.
+
 ## Independent review findings not acted on
 
 - The default **Start after** (600 s) is longer than Omarchy's default idle
@@ -114,12 +156,13 @@ had validated, so that remote HEAD matched the target while it checked.
 
 ## Next steps
 
-1. Watch the new Marketplace issue for the bot's validation and the maintainer's
-   review. Answer findings there.
+1. Watch #15457 for the maintainer's review and answer any findings there.
+   When the bot reports `Updated and verified`, confirm the listing shows
+   v0.3.7, then push the local commits (see above).
 2. Close #14718 as superseded once the maintainer agrees, or when the owner
    decides. It was not closed in this session.
-3. Repair the `check_appearance_result.js` and `check_icon_panel.js`
-   fixtures (see `RELEASE_VALIDATION.md`).
+3. Decide whether the screensaver's default **Start after** should be shorter
+   than Omarchy's 5-minute idle lock (see review findings above).
 4. Optional: add a single log line to `screensaver/launch` for each early exit
    (Stay Awake, locked, already running).
 
