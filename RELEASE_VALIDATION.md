@@ -19,6 +19,13 @@ including `check_screensaver.py`, `check_mailcraft_adapter.py`,
   in 0.3.7.
 - An independent reviewer confirmed these results at v0.3.6, `c951632`,
   `72196ee`, and the release working tree.
+- Repaired after the release (not in the `v0.3.7` tag, which predates the
+  repair): the appearance fixture now ends its slice at the next top-level panel
+  member, and the icon fixture supplies a present-wallpaper status. Both pass
+  with `Panel.qml` unchanged. Each still fails under deliberate faults: early
+  completion, malformed-success acceptance, a dropped Icons step, and
+  Background always moved first. 43 of 44 programs now pass; only the live
+  clipboard harness is excluded.
 
 Live acceptance: the owner confirmed the screensaver starting after the idle
 time on the real desktop. An earlier 15-minute miss was traced to Omarchy's

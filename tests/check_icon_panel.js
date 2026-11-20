@@ -13,7 +13,9 @@ function fixture(failedStep) {
     appearanceActionMessages: {theme: 'Keep theme result'}, sectionResults: {}, inventoryLoaded: true,
     selectedSystemFontId: 'font:system', selectedTerminalFontId: 'font:terminal',
     selectedLightThemeId: 'theme:light', selectedDarkThemeId: 'theme:dark', selectedBackgroundId: 'background:test',
-    unlockApplyAvailable: false, unlockSelectionChanged: true, selectedUnlockId: 'unlock:test'};
+    unlockApplyAvailable: false, unlockSelectionChanged: true, selectedUnlockId: 'unlock:test',
+    // A present wallpaper keeps Background in its normal place (after Fonts).
+    appearanceActionStatuses: {background: {observedValue: '/backgrounds/test.png'}}};
   const context = {root, Qt: {callLater: f => f()}};
   vm.createContext(context);
   for (const name of ['setSectionResult', 'adoptIconSelection', 'globalApplyStepName', 'applyAllSelectedSettings',

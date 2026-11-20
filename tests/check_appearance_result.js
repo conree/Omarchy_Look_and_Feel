@@ -2,7 +2,11 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
 const panel=fs.readFileSync(path.join(__dirname,'../Panel.qml'),'utf8');
 const start=panel.indexOf('  function finishAppearanceAction()');
-const code=panel.slice(start,panel.indexOf('\n  Process {',start));
+assert(start>=0,'finishAppearanceAction not found');
+// End at the next top-level member (two-space indent), whatever its type.
+const next=panel.slice(start+1).search(/\n  [A-Za-z]/);
+assert(next>=0,'end of finishAppearanceAction not found');
+const code=panel.slice(start,start+1+next);
 const helpers = ['setSectionResult', 'updatePending', 'updateRestartApplications'];
 const dependencies = helpers.map(name => {
  const at=panel.indexOf('  function '+name+'(');
