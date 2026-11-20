@@ -120,6 +120,11 @@ that the remote HEAD stays at the Marketplace target `23b5877` until approval:
 - `b0f9492` Handoff: record v0.3.7 Marketplace request #15457
 - `498caf6` Tests: repair appearance-result and icon-panel fixtures
 - the commit that contains this end-of-session update
+- `81e0559` MailCraft adapter: recognise OmaClient (`io.github.conree.omaclient.desktop`)
+  and write the interface font on a font Apply (before, only a theme Apply
+  wrote it). Regression in `tests/check_fontconfig_policy.py` fails without it;
+  independent review in two rounds. Not in v0.3.7; candidate for 0.3.8.
+- the commit recording this list
 
 A dry run of `git -C ~/Projects/Omarchy_Plugins/Look_and_Feel push` showed it
 pushes all of them to `origin/main` and sets the upstream. Run it only after the
