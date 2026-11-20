@@ -734,13 +734,17 @@ def apply_global_fonts(system_font_id: str, system_size: int, terminal_font_id: 
             pending.append({"app": app_id, "action": "review", "reason": "Its terminal font settings could not be safely read or updated; they were skipped."})
     terminal_count = len(terminal_targets)
     desktop_ids = {str(app.get("id", "")) for app in census.get("desktopApplications", []) if isinstance(app, dict)}
+    import mailcraft_adapter
+    # MailCraft (and OmaClient) take the interface font from their appearance file.
     app_groups = [("Typora", {item for item in desktop_ids if "typora" in item.casefold()}),
-                  ("Betterbird", desktop_ids & {"eu.betterbird.Betterbird.desktop"})]
+                  ("Betterbird", desktop_ids & {"eu.betterbird.Betterbird.desktop"}),
+                  ("MailCraft", desktop_ids & mailcraft_adapter.DESKTOP_IDS)]
+    app_target_ids = {"Typora": "typora-base-user-css", "Betterbird": "betterbird-prefs", "MailCraft": mailcraft_adapter.TARGET}
     for name, ids in app_groups:
         if not ids:
             continue
         try:
-            app_target_id = 'typora-base-user-css' if name == 'Typora' else 'betterbird-prefs'
+            app_target_id = app_target_ids[name]
             if app_target_id in FILE_TARGETS:
                 _preflight_font_targets({app_target_id: b''})
             app_targets, app_pending = build_app_targets(system_family, system_size, terminal_family, terminal_size, ids)

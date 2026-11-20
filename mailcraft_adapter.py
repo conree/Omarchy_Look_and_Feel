@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 
 DESKTOP_ID = 'io.github.billsecond.mailcraft.desktop'
+# MailCraft under other names that read the same appearance file (OmaClient, a MailCraft fork).
+DESKTOP_IDS = frozenset({DESKTOP_ID, 'io.github.conree.omaclient.desktop'})
 TARGET = 'mailcraft-appearance'
 # Keys MailCraft takes from an Omarchy palette, and where each comes from.
 _COLORS = (
@@ -32,7 +34,7 @@ _BAD_FAMILY = set('"\';,{}<>\\')
 
 
 def installed(desktop_ids) -> bool:
-    return DESKTOP_ID in desktop_ids
+    return not DESKTOP_IDS.isdisjoint(desktop_ids)
 
 
 def _family(name):

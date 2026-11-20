@@ -104,10 +104,15 @@ with ExitStack() as stack:
     # A bad app or unsupported terminal must not block shared settings or
     # other apps. Actual font transaction and Undo still run in this HOME.
     apps = [{'id': 'mystery.desktop', 'name': 'Mystery terminal', 'framework': 'terminal-emulator'},
-            {'id': 'typora.desktop'}, {'id': 'eu.betterbird.Betterbird.desktop'}, {'id': 'brave-browser.desktop'}]
+            {'id': 'typora.desktop'}, {'id': 'eu.betterbird.Betterbird.desktop'}, {'id': 'brave-browser.desktop'},
+            {'id': 'io.github.conree.omaclient.desktop'}]
+    app_calls = []
     def app_build(*args):
+        app_calls.append(set(args[-1]))
         if 'typora.desktop' in args[-1]:
             raise ValueError('unsafe Typora settings')
+        if 'io.github.conree.omaclient.desktop' in args[-1]:
+            return {}, []
         assert 'eu.betterbird.Betterbird.desktop' in args[-1]
         return {}, [{'app': 'Betterbird', 'action': 'reopen', 'reason': 'test'}]
     with patch.object(controller, 'installed_font_applications', return_value={'desktopApplications': apps}), \
@@ -116,6 +121,8 @@ with ExitStack() as stack:
         isolated = apply()
         assert isolated['transaction']
         assert {item['app'] for item in isolated['pendingApplications']} >= {'Mystery terminal', 'Typora', 'Betterbird', 'Brave'}
+        # A font Apply builds OmaClient's (MailCraft's) appearance target from its own group.
+        assert {'io.github.conree.omaclient.desktop'} in app_calls, app_calls
         assert match(chosen) == chosen
         tx.rollback_latest(label=policy.LABEL_FONTS)
         assert path.read_bytes() == original

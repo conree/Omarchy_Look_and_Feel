@@ -17,6 +17,9 @@ import transaction as tx
 
 assert tx.FILE_TARGETS[mc.TARGET] == '.config/mailcraft/appearance.json', tx.FILE_TARGETS[mc.TARGET]
 assert mc.installed({mc.DESKTOP_ID}) and not mc.installed({'eu.betterbird.Betterbird.desktop'})
+# OmaClient alone (the old MailCraft entry removed) still counts.
+assert mc.installed({'io.github.conree.omaclient.desktop'}) and mc.installed(['io.github.conree.omaclient.desktop'])
+assert not mc.installed(set()) and not mc.installed({'io.github.conree.omaclient'})
 
 full = dict(mode='dark', background='#17191B', lighter_background='#2E3236', foreground='#D2D0CB', muted='#9EA4AC',
             accent='#B3A6BC', selection_background='#2E3236', red='#FF7D6C', green='#9BAF84', yellow='#F2C861',
