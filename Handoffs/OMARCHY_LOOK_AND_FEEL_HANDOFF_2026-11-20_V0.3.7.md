@@ -14,12 +14,15 @@ Marketplace request must have a "New in this Release" section. The parent
 release is `v0.3.6`. Six commits were already on main after that tag: the
 November 14 security fix (`c951632`) and the MailCraft adapter series
 (`3f6f618`..`72196ee`). This release adds the themed screensaver, which was
-still uncommitted, and the 0.3.7 version bump. Identify the release revision
-with the annotated `v0.3.7` tag or:
+still uncommitted, and the 0.3.7 version bump. The release revision is
+`23b58776fd37247a0b19bd3da73c0d41709a8cc2`, identified by the annotated tag:
 
 ```sh
-git log -1 --format=%H -- Handoffs/OMARCHY_LOOK_AND_FEEL_HANDOFF_2026-11-20_V0.3.7.md
+git rev-parse 'v0.3.7^{commit}'
 ```
+
+(This handoff was changed in later commits, so `git log -- <this file>` does not
+find the release.)
 
 ## Session problem and diagnosis
 
@@ -68,8 +71,10 @@ The owner left the machine idle for 15 minutes and the plugin's screensaver
 Excluded unrelated working-tree files, as in earlier releases:
 `APPLICATION_SUPPORT_MATRIX.html`, `APPLY_TRANSACTION.html`,
 `Handoffs/OMARCHY_LOOK_AND_FEEL_HANDOFF_2026-10-29_1401.md`, the October 30
-competitive-review handoff, the November 4 Flea-system-font handoff, and the
-`docs/*.eml` Marketplace email.
+competitive-review handoff, the November 4 Flea-system-font handoff, the
+`docs/*.eml` Marketplace email, and the owner's cleaned terminal-paste note
+`docs/Two commits are still only on your machine … (498caf6).md` (a session
+transcript; its "two commits" count is out of date).
 
 ## Marketplace update
 
@@ -98,8 +103,9 @@ Filed 2026-11-20: https://github.com/omacom/omarchy-plugin-marketplace/issues/15
 (target `23b58776fd37247a0b19bd3da73c0d41709a8cc2`, tag `v0.3.7`), with the
 "New in this Release" comment. GitHub release:
 https://github.com/conree/Omarchy_Look_and_Feel/releases/tag/v0.3.7. This
-record was committed after the target and held back from the push until the bot
-had validated, so that remote HEAD matched the target while it checked.
+record and everything after it are held back from the push until the Marketplace
+approves (bot reports `Updated and verified`), so that remote HEAD stays at the
+target meanwhile. Owner's choice, 2026-11-20.
 
 Status at end of session (2026-11-20):
 
@@ -125,10 +131,16 @@ that the remote HEAD stays at the Marketplace target `23b5877` until approval:
   wrote it). Regression in `tests/check_fontconfig_policy.py` fails without it;
   independent review in two rounds. Not in v0.3.7; candidate for 0.3.8.
 - the commit recording this list
+- the commit with the end-of-day handoff corrections (cross-reference to the
+  OmaClient handoff, release-identification command, this list)
 
 A dry run of `git -C ~/Projects/Omarchy_Plugins/Look_and_Feel push` showed it
 pushes all of them to `origin/main` and sets the upstream. Run it only after the
-bot reports `Updated and verified`.
+bot reports `Updated and verified`. The owner runs it themselves.
+
+The installed plugin (`~/.config/omarchy/plugins/si.omarchy-look-and-feel`) is a
+symlink to this repository, so these commits are already what this machine runs
+(a shell reload may be needed). Pushing only publishes them for other users.
 
 ## Test fixture repair (after the tag)
 
@@ -170,6 +182,12 @@ bot reports `Updated and verified`.
    than Omarchy's 5-minute idle lock (see review findings above).
 4. Optional: add a single log line to `screensaver/launch` for each early exit
    (Stay Awake, locked, already running).
+
+Related project handoff (OmaClient, same day; why the adapter commit exists):
+[/home/si/Projects/Email_Client/00_Project_Admin/Handoffs/MAILCRAFT_HANDOFF_2026-11-20_MERGE_WORDING_AND_OUTLOOK_PLAN.md](/home/si/Projects/Email_Client/00_Project_Admin/Handoffs/MAILCRAFT_HANDOFF_2026-11-20_MERGE_WORDING_AND_OUTLOOK_PLAN.md).
+`81e0559` is already live here through the symlink. Before the old MailCraft
+menu entry is removed, confirm a theme or font Apply still updates
+`~/.config/mailcraft/appearance.json` with only the OmaClient entry present.
 
 Previous release context:
 [/home/si/Projects/Omarchy_Plugins/Look_and_Feel/Handoffs/OMARCHY_LOOK_AND_FEEL_HANDOFF_2026-11-11_V0.3.6.md](/home/si/Projects/Omarchy_Plugins/Look_and_Feel/Handoffs/OMARCHY_LOOK_AND_FEEL_HANDOFF_2026-11-11_V0.3.6.md).
