@@ -11,13 +11,13 @@
     main { max-width: 1080px; margin: 24px auto; padding: 24px; background: var(--paper); border: 1px solid var(--line); }
     h1 { margin: 0 0 8px; color: var(--ink); font-size: 20pt; line-height: 1.15; font-weight: 600; }
     h2 { margin: 25px 0 9px; padding-bottom: 5px; border-bottom: 1px solid var(--line); font-size: 14.5pt; font-weight: 600; }
-    h3 { margin: 17px 0 5px; font-size: 12.75pt; font-weight: 500; color: var(--accent); }
+    h3 { margin: 17px 0 5px; font-size: 12.75pt; font-weight: 400; color: var(--accent); }
     p { margin: 7px 0 11px; }
     ul, ol { margin: 6px 0 12px; padding-left: 24px; }
     li { margin: 3px 0; }
     a { color: var(--cyan); }
     .eyebrow { color: var(--accent); font-size: 9pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .subtitle { color: var(--muted); font-size: 12.75pt; font-weight: 500; }
+    .subtitle { color: var(--muted); font-size: 12.75pt; font-weight: 400; }
     .meta { display: grid; grid-template-columns: 120px 1fr; gap: 3px 12px; margin: 20px 0 24px; padding: 14px 16px; background: var(--wash); border: 1px solid var(--line); border-top: 3px solid var(--accent); font-size: 10pt; }
     .meta strong { color: #343a45; }
     .callout { margin: 12px 0; padding: 12px 15px; background: var(--wash); border: 1px solid var(--line); }
@@ -25,7 +25,7 @@
     th, td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
     th { background: var(--wash); font-weight: 600; }
     tbody tr:nth-child(even) { background: #fafaff; }
-    code { font-family: "Visby CF"; font-size: 10pt; overflow-wrap: anywhere; }
+    code { font-family: "Montserrat"; font-size: 10pt; overflow-wrap: anywhere; }
     .status { font-weight: 600; }
     .direct { color: var(--green); }
     .inherited { color: var(--cyan); }
@@ -131,7 +131,7 @@
       <tr>
         <td><strong>Mail clients</strong></td>
         <td>Betterbird is installed and its selected Gecko profile resolves through <code>~/.thunderbird/profiles.ini</code>. Thunderbird, Evolution, and Geary are catalogued as known app types and marked not installed on this machine.</td>
-        <td>Betterbird's General sans-serif default and HTML composition font map to Gecko profile preferences and are updated by the system-font mail adapter. Evolution and Geary use GTK system-font/Fontconfig surfaces. Each profile edit is journaled and reversible; close Betterbird during Apply and restart it afterward.</td>
+        <td>Betterbird's General sans-serif default, interface text size and HTML composition font map to Gecko profile preferences and are updated by the system-font mail adapter. Evolution and Geary use GTK system-font/Fontconfig surfaces. Each profile edit is journaled and reversible; close Betterbird during Apply and restart it afterward.</td>
       </tr>
       <tr>
         <td><strong>OBS Studio</strong></td>

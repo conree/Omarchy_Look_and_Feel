@@ -1,10 +1,40 @@
 # Look & Feel handoff — 29 October 2026, 14:01 MST
 
 Project: `/home/si/Projects/Omarchy_Plugins/Look_and_Feel`. The installed
-plugin is linked to this source. This handoff supersedes the earlier handoff
-of the same date. Consult Git for the exact commit and current working tree.
-The user requested a local commit; do not push, publish or make a release
-without further authorization.
+plugin is linked to this source. Updated after the 0.3.0 push and Marketplace
+submission; the detailed earlier observations below are historical context.
+Consult Git and the Marketplace issue for current state.
+
+## 0.3.0 status — latest
+
+- The user approved the expanded release notes and authorized commit and push.
+  Commit `9205117fd9710872a8cf63e9403d46c4cf837f05` was pushed to `origin/main`.
+  No separate GitHub Release was created. The release notes remain in
+  `RELEASE_NOTES_0.3.0.md`; `RELEASE_NOTES_WORKING.md` is the detailed tally.
+- The Marketplace verification request is
+  https://github.com/omacom/omarchy-plugin-marketplace/issues/13326. The bot
+  confirmed the existing source and plugin ID and passed Quattro compatibility.
+  Its security baseline reported no findings but requires maintainer review of
+  privilege and package-management capabilities. The user received confirmation
+  emails. The previous Marketplace snapshot remains until approval and publication;
+  check the issue for later changes rather than assuming approval.
+- All 33 isolated test programs passed on the candidate. The native stale-mail
+  lock test required a rerun outside the process sandbox to check liveness.
+  These tests do not establish every live appearance or application combination.
+- The user reports that audit lifecycle, failure isolation and recovery, and
+  Ghostty opacity and blur tests passed; the precise failure-isolation setup was
+  not independently observed. Alacritty was not tested live because the user
+  does not use it. Screenshots show v0.3.0, the close-applications guidance,
+  and the audit result for `NextCloud Office-Test` with a plain hyphen and no
+  surrounding spaces. Other dash and spacing variants passed backend checks.
+- The user observed a clean panel after applying with Brave and PCManFM closed.
+  Brave must be closed during explicit Apply to update webpage font defaults;
+  reopening it alone does not complete an earlier pending Apply. The user guide
+  recommends saving work and closing all open applications before Apply.
+  The user's current Brave profile read 16 CSS pixels for both default font
+  sizes; an earlier fixed-width reading of 13 remains unexplained.
+- This handoff update is local. The prior push was explicitly authorized; do not
+  infer authorization to push subsequent changes or publish a GitHub Release.
 
 ## User priorities and current state
 
@@ -15,12 +45,10 @@ interactive behavior. Do not ask them to repeat checks already established;
 keep them informed and do not present configuration or fixtures as live proof.
 Read `/home/si/AGENTS.md` for the standing instructions.
 
-The current request is a handoff and commit, not a release. The working release
-log is `RELEASE_NOTES_WORKING.md`; keep it current and use it to prepare the
-eventual “About this release”. Some entries preserve the history of resolved
-states; this handoff records the latest observations.
+The working release log is `RELEASE_NOTES_WORKING.md`. Some entries preserve
+the history of resolved states; use the latest status above when they differ.
 
-## Changes in the local commit
+## Earlier changes and evidence
 
 - Audit result wording distinguishes supported shared control, unsupported,
   ambiguous and no-match cases; it does not assert the rendered font. Clear
@@ -45,7 +73,7 @@ Some later UI changes require a shell reload before live testing; a previous
 plugin rescan left an old panel loaded, while `omarchy restart shell` loaded
 the revised wording. Do not restart without considering unsaved panel drafts.
 
-## Latest live observations and outstanding issue
+## Earlier live observations and outstanding issue
 
 - The user tested Ghostty at 100% and explicitly reported the dark background
   looked opaque with no wallpaper visible. At 0%, the screenshot shows the
@@ -53,8 +81,8 @@ the revised wording. Do not restart without considering unsaved panel drafts.
   Off work. The exact compositor alpha was not measured: the default Hyprland
   window rule specifies 0.985/0.96 for windows tagged `default-opacity`. Do not
   repeat the withdrawn claim that the user's 100% test showed visible wallpaper.
-  Blur/opacity Undo and all extremes under active/inactive states remain to be
-  tested live as needed.
+  The user later reported the requested opacity and blur tests passed; do not
+  infer additional measurements from that report.
 - The user verified KiCad's menu follows a highly distinctive Herculanum font;
   that does not prove which font was rendered before the change.
 - The user observed Firefox's interface and new-tab page in the light theme and
@@ -85,9 +113,8 @@ the revised wording. Do not restart without considering unsaved panel drafts.
 
 ## Resume safely
 
-Start with the outstanding Brave default-font behavior and the live checks in
-the release log. Preserve the user's current desktop, open applications, audit
-records and chosen fonts. Use an independent reviewer or genuinely independent
-method on the actual artifact and disclose any live-test gap. The user's last
-request mentions an overfull cache; no cache deletion was requested or performed
-as part of this handoff.
+Check the Marketplace issue before reporting its status. Preserve the user's
+current desktop, open applications, audit records and chosen fonts. Investigate
+the Brave font-size discrepancy or workflow only if requested, without writing a
+live profile or bypassing locks. Use independent verification and disclose live
+test gaps. No cache deletion was requested or performed as part of this handoff.

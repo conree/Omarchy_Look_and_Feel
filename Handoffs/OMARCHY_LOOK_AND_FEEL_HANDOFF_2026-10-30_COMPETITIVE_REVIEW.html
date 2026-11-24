@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Omarchy Look &amp; Feel — competitive review and v0.3.1 handoff</title><style>
+:root {
+  --page: #f5f5f5;
+  --paper: #fcfcfc;
+  --panel: #f7f7fb;
+  --ink: #1f1f1f;
+  --mid: #4b4b56;
+  --soft: #635d97;
+  --rule: #cfcfde;
+  --rule-strong: #b9b9c8;
+  --blue: #036a96;
+  --cyan: #036a96;
+  --green: #14710a;
+  --amber: #846e15;
+  --yellow: #846e15;
+  --orange: #a34d14;
+  --pink: #a3144d;
+  --red: #cb3a2a;
+  --purple: #644ac9;
+  --selection: #cfcfde;
+  --comment: #635d97;
+  --font-min: 9pt;
+  --mono: "Montserrat";
+  --sans: "Montserrat";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: var(--sans);
+  font-size: 12pt;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--sans);
+}
+
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.mono,
+code,
+pre,
+.code {
+  font-family: var(--mono);
+}
+
+.doc-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.doc-header {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--purple);
+  padding: 20px 24px 18px;
+  margin-bottom: 18px;
+}
+
+.doc-title {
+  margin: 0 0 8px;
+  font-size: 20pt;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.doc-subtitle,
+.meta {
+  margin: 0;
+  color: var(--mid);
+  font-size: 10pt;
+}
+
+.panel,
+.card,
+.hero {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 4px 14px rgba(31, 31, 31, 0.04);
+}
+
+.hero,
+.card,
+.panel {
+  padding: 16px 18px;
+}
+
+.prose {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 18px 20px;
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 16px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 14.5pt;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+h3 {
+  margin: 18px 0 8px;
+  font-size: 12.75pt;
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--purple);
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+ul,
+ol {
+  margin: 8px 0 12px 22px;
+  padding: 0;
+}
+
+li {
+  margin: 4px 0;
+}
+
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pill,
+.summary-item {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  padding: 10px 12px;
+}
+
+.label,
+.lbl {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--soft);
+  font-size: 9.5pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.value,
+.val {
+  font-size: 14pt;
+  line-height: 1.1;
+  font-weight: 600;
+}
+
+.status-good {
+  color: var(--green);
+}
+
+.status-warn {
+  color: var(--amber);
+}
+
+.status-bad {
+  color: var(--red);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+  font-size: 10.5pt;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #ededf5;
+  color: var(--ink);
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+tbody tr:nth-child(even) td {
+  background: #fafafe;
+}
+
+.pre-wrap {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 10.5pt;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.doc-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.doc-list li + li {
+  margin-top: 6px;
+}
+
+.accent {
+  color: var(--purple);
+}
+
+.meta-table td:first-child,
+.meta-table th:first-child {
+  width: 180px;
+}
+
+.cost,
+.num,
+.qty {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.note,
+.warn,
+.callout {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 4px solid;
+  background: #f8faf8;
+}
+
+.note {
+  border-color: var(--blue);
+  background: #edf6fb;
+}
+
+.warn {
+  border-color: var(--orange);
+  background: #fbf2eb;
+}
+
+.callout-danger {
+  border-color: var(--red);
+  background: #fbefed;
+}
+
+footer {
+  margin-top: 18px;
+  color: var(--mid);
+  font-size: 9.5pt;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.bom-doc thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.bom-doc .status-verified td,
+.bom-doc tr.status-verified td {
+  background: #edf7ee !important;
+}
+
+.bom-doc .status-equivalent td,
+.bom-doc tr.status-equivalent td {
+  background: #fff8e6 !important;
+}
+
+.bom-doc .status-inferred td,
+.bom-doc tr.status-inferred td {
+  background: #fff3e8 !important;
+}
+
+.bom-doc .status-not_found td,
+.bom-doc tr.status-not_found td {
+  background: #fdeeee !important;
+}
+
+.bom-doc .status-unsourced td,
+.bom-doc tr.status-unsourced td {
+  background: #f2f2f0 !important;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .doc-shell {
+    max-width: none;
+    padding: 0;
+  }
+
+  .doc-header,
+  .panel,
+  .card,
+  .hero,
+  table {
+    box-shadow: none;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doc-shell {
+    padding: 14px;
+  }
+}
+
+h1 { font-size: 20pt; font-weight: 600; line-height: 1.15; }
+h2 { margin-top: 24px; }
+code, a { overflow-wrap: anywhere; }
+@media print { h2, h3 { break-after: avoid; } tr, li { break-inside: avoid; } }
+</style></head><body><main class="doc-shell"><article class="prose">
+<h1 id="omarchy-look-feel-competitive-review-and-v0.3.1-handoff">Omarchy
+Look &amp; Feel — competitive review and v0.3.1 handoff</h1>
+<p><strong>Session date:</strong> 2026-10-30 (America/Phoenix)<br />
+<strong>Project:</strong>
+<code>/home/si/Projects/Omarchy_Plugins/Look_and_Feel</code><br />
+<strong>Published release:</strong> <a
+href="https://github.com/conree/Omarchy_Look_and_Feel/releases/tag/v0.3.1">Omarchy
+Look &amp; Feel v0.3.1</a><br />
+<strong>Release commit:</strong>
+<code>eba0133618fc401a1e6c265dfcbcc7454e856623</code> on
+<code>main</code>; GitHub tag <code>v0.3.1</code> points to that
+commit.</p>
+<h2 id="purpose-and-outcome">Purpose and outcome</h2>
+<p>The user asked whether Claude’s comparison of Omarchy Look &amp; Feel
+with other Marketplace plugins was persuasive, what it would take to be
+competitive, and whether that work was worthwhile. The agreed direction
+was to improve usability and presentation while preserving the plugin’s
+GTK/Qt/app-integration focus, rather than copy a broad window-effects
+suite. The resulting changes were published as v0.3.1, with a GitHub
+Release and change summary.</p>
+<p>This handoff distinguishes Claude’s comparison from subsequent
+independent checks. Claude reported reading the marketplace registry,
+manifests, READMEs, GitHub metadata and the user’s screenshot; it did
+not run competitor plugins or review their implementation. Its first
+draft was reportedly corrected by its own independent reviewer. The
+figures and claims below are historical reports from that comparison,
+not newly verified current marketplace data.</p>
+<h2 id="the-comparison-as-reported-on-2026-10-30">The comparison as
+reported on 2026-10-30</h2>
+<p>The six-plugin comparison used the user’s Marketplace screenshot and
+the following repositories:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Plugin</th>
+<th>Position in the comparison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/conree/Omarchy_Look_and_Feel">Omarchy
+Look &amp; Feel</a></td>
+<td>The user’s plugin: shared appearance and separate system/terminal
+fonts; GTK and Qt integration; app-specific adapters; themes, icons,
+backgrounds, terminal opacity/blur and boot artwork.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Deunnis/omarchy-lacquer">Omarchy
+Lacquer</a></td>
+<td>Closest broad appearance competitor, according to the README: themes
+and wallpaper, fonts, icons and pointer, windows/effects and motion,
+shell/bar, screens and boot. Claude reported sunrise/sunset theme
+switching and extensive Undo/reset support.</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/meperdev/omarchy-looknfeel">Look’n’Feel</a></td>
+<td>Primarily Hyprland window appearance: opacity, rounding, gaps,
+borders, blur, shadows and animation. More complementary to this plugin
+than a direct replacement for its app integrations.</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/bhjhmkpk-commits/bohar.looknfeel_center">Look
+&amp; Feel Studio</a></td>
+<td>Claude reported window opacity/blur presets, bar transparency, theme
+tones, wallpaper rotation and terminal font size. Some overlap, but less
+of the app-integration focus.</td>
+</tr>
+<tr>
+<td><a
+href="https://github.com/ekrist1/nordsettings">Nordsettings</a></td>
+<td>Window appearance, motion and input settings; Claude reported
+Undo/Redo and profiles. Primarily complementary in scope.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/bobby-nicholas/omaland">Omaland</a></td>
+<td>Extensive Hyprland configuration across multiple sections. The
+comparison described it as especially deep on window controls, without
+the theme/app integration emphasis.</td>
+</tr>
+</tbody>
+</table>
+<p>The comparison found the user’s distinguishing pitch in coordinated
+GTK and Qt appearance, separate system and terminal fonts, and adapters
+for supported applications including Brave, Typora, OnlyOffice and
+Betterbird. These are coverage claims with conditions; a successful
+Apply is not proof that every application renders the requested
+appearance. The claim that no competitor provides a given integration
+was based on their README descriptions, not an exhaustive code or
+runtime investigation.</p>
+<p>Claude reported the following Marketplace snapshot for 2026-10-30.
+These figures are retained for historical context only; they change, and
+the original screenshots and counts were not independently reproduced in
+this session. Marketplace views, command copies and hearts are
+interactions, <strong>not</strong> counts of installs, unique users or
+verified votes.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Plugin</th>
+<th>Version reported</th>
+<th style="text-align: right;">Views</th>
+<th style="text-align: right;">Command copies</th>
+<th style="text-align: right;">Hearts</th>
+<th style="text-align: right;">GitHub stars</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Look &amp; Feel (user’s)</td>
+<td>0.3.0</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">Manual listing</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Look’n’Feel</td>
+<td>1.1.0</td>
+<td style="text-align: right;">218</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>Lacquer</td>
+<td>1.0.1</td>
+<td style="text-align: right;">2.9K</td>
+<td style="text-align: right;">1.2K</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr>
+<td>Look &amp; Feel Studio</td>
+<td>1.0.0</td>
+<td style="text-align: right;">717</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Nordsettings</td>
+<td>1.4.2</td>
+<td style="text-align: right;">762</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Omaland</td>
+<td>1.0.0</td>
+<td style="text-align: right;">17K</td>
+<td style="text-align: right;">5.8K</td>
+<td style="text-align: right;">215</td>
+<td style="text-align: right;">58</td>
+</tr>
+</tbody>
+</table>
+<p>The user’s listing was newer than the other five, so raw counts were
+not an apples-to-apples adoption comparison. Claude also reported
+different review and verification states, but those are exact-snapshot
+and time-sensitive; consult the current Marketplace rather than carrying
+those labels forward from the conversation. The Marketplace’s own <a
+href="https://github.com/omacom/omarchy-plugin-marketplace">repository</a>
+explains its verification and interaction-metric limits.</p>
+<h2 id="decision-on-installation-and-qt">Decision on installation and
+Qt</h2>
+<p>Claude recommended a one-command install as the largest opportunity
+and suggested making PySide6 and Qt integration optional, with graceful
+degradation. The user explicitly rejected sacrificing Qt integration to
+achieve that: <strong>Qt integration is a key differentiator and must
+remain a core feature.</strong> No dependency-removal or reduced-Qt
+implementation was made in v0.3.1.</p>
+<p>The feasibility check found:</p>
+<ul>
+<li><code>requirements.py</code> gates font Apply and Undo on PySide6.
+Qt’s native <code>QFont</code> handling in
+<code>global_font_actions.py</code> validates serialized font values;
+merely removing the dependency or writing unvalidated strings would lose
+protection.</li>
+<li>The main Apply sequence includes theme, fonts and background, with
+optional additional steps. A missing font requirement can stop
+subsequent steps after earlier steps have completed. The local check
+blocked PySide6 imports to demonstrate the capability gate; it was
+<strong>not</strong> a clean-Omarchy live install.</li>
+<li>The installed Omarchy base-package list by itself did not establish
+exactly which of the eight documented packages are available
+transitively on a clean installation. This machine already had the
+packages installed.</li>
+<li>Marketplace policy says optional feature setup alone does not
+require a manual listing if the standard command yields a functioning
+plugin; a standard-installation change has its own maintainer approval
+and validation process. See <a
+href="https://github.com/omacom/omarchy-plugin-marketplace/blob/main/VERIFICATION.md">Marketplace
+verification</a> and <a
+href="https://github.com/omacom/omarchy/blob/quattro/manual/32-shell-plugins.md">Omarchy
+shell plugin documentation</a>. Neither eligibility nor approval for
+this particular plugin was established.</li>
+</ul>
+<p>The version retains its documented package setup, including PySide6,
+qt5ct and qt6ct. Any future installation simplification must preserve
+the integration and its validation unless the user explicitly changes
+that requirement.</p>
+<h2 id="changes-made-in-response">Changes made in response</h2>
+<h3 id="automatic-repair">Automatic repair</h3>
+<p>Before this session, the loaded bar widget reconciled saved
+appearance choices on startup and every 15 seconds, including replacing
+supported managed values changed by hand. The user accepted a control to
+make this behavior optional.</p>
+<ul>
+<li>Appearance now has <strong>Automatic repair</strong> On/Off; the
+default preserves the prior On behavior. The setting is persisted
+separately as <code>repair.json</code> under the plugin’s configuration
+directory.</li>
+<li>Turning it <strong>off pauses both repair and automatic
+sunrise/sunset theme switching</strong>, because the existing
+reconciliation process drives both. It also pauses background status
+checks. Turning it on resumes that process.</li>
+<li>Explicit Apply and Undo remain available. The existing shell-font
+binding remains active while repair is off, so this is not a promise
+that absolutely every shell font edit is left untouched. Background and
+boot artwork were not part of periodic repair.</li>
+<li>The README, in-panel caption and Help disclose these effects. An
+independent reviewer identified and rechecked a disabled-result handling
+issue, paused status checks, the retained shell binding and
+documentation consistency.</li>
+</ul>
+<p>Implementation: <code>BarWidget.qml</code> contains the timer,
+setting file watcher and controller process; <code>controller.py</code>
+serializes the setting operation and skips disabled reconciliation;
+<code>appearance_policy.py</code> reads and writes the setting.
+<code>tests/check_reconciliation_generation.js</code> covers the
+disabled guard and disabled-result handling alongside stale-result
+behavior.</p>
+<h3 id="apply-guidance">Apply guidance</h3>
+<p>The former blanket instruction to close all open applications was
+replaced with guidance to save work and check Applications for specific
+actions. The README and Help describe closing requested applications
+during profile changes, reopening applications when necessary, and
+signing out and back in if Qt integration activation requires it. The
+plugin continues to report pending application actions rather than
+asserting that a saved setting proves rendered appearance.</p>
+<h3 id="presentation-fonts-and-layout">Presentation, fonts and
+layout</h3>
+<ul>
+<li>The Marketplace-facing manifest description now leads with bringing
+supported GTK, Qt and terminal apps together with shared themes and
+fonts. The plugin name remains <strong>Omarchy Look &amp; Feel</strong>;
+the bar display name remains <strong>Look &amp; Feel</strong>.</li>
+<li>The README opens <strong>“One panel to rule them all.”</strong> The
+user wanted the allusion but explicitly decided against an
+acknowledgement. A later general U.S. copyright/trademark discussion did
+not constitute a comprehensive trademark clearance; no legal conclusion
+or permission was obtained.</li>
+<li><code>preview.png</code> and <code>docs/screenshots/</code> were
+regenerated from production panel controls using sample data. The
+preview shows v0.3.1; it is not a screenshot of this user’s live
+application configuration.</li>
+<li>At the user’s request the panel requests <strong>Montserrat</strong>
+for interface text. If Montserrat is absent, the system can fall back;
+the check mark, dropdown arrow and bar icon also need glyph fallback
+with the local Montserrat font. Font and terminal samples intentionally
+use their selected font families so they remain meaningful. The user was
+asked about this exception and did not answer; preserving accurate
+previews was the stated default.</li>
+<li>Long left-aligned descriptions and status text wrap at the left edge
+of the dark-theme example column. When the theme examples stack at a
+narrow width, the text can use the available width. The user supplied a
+red-line screenshot to clarify the desired boundary. The shell was
+restarted; the live footer was then observed wrapping at that column.
+Narrow-screen live appearance was not independently verified.</li>
+</ul>
+<h2 id="validation-release-and-limits">Validation, release and
+limits</h2>
+<ul>
+<li>Independent release review checked the actual diff, version and
+release wording. In an isolated HOME it confirmed that repair off/on
+persisted and that reconciliation returned
+<code>skipped: disabled</code> while off. The independent reviewer did
+<strong>not</strong> exercise the switch in the live panel or observe a
+real sunrise/sunset transition.</li>
+<li>Focused checks passed during the work:
+<code>check_reconciliation_generation.js</code>,
+<code>check_panel_design.js</code>,
+<code>check_operation_lock.py</code>,
+<code>check_requirements.py</code>,
+<code>check_reconcile_read.py</code>,
+<code>check_panel_keyboard.py</code>, and
+<code>omarchy plugin validate .</code>. These include isolated, mocked
+and native Qt checks; they are not a substitute for all live acceptance
+scenarios.</li>
+<li>The user’s actual plugin installation is a symlink from
+<code>/home/si/.config/omarchy/plugins/si.omarchy-look-and-feel</code>
+to this project. The user reported the plugin looked OK. Live
+screenshots confirmed the corrected footer after shell restart, but not
+a full interactive test of the new repair switch or actual day/night
+transitions.</li>
+<li>The GitHub Release was independently read back after publication.
+Remote <code>main</code> and <code>v0.3.1</code> pointed to
+<code>eba0133618fc401a1e6c265dfcbcc7454e856623</code>. The previous
+0.3.0 was a pushed <code>main</code> commit (<code>9205117</code>) with
+its version in the manifest; the repository had no previous GitHub
+Release or remote tag. A GitHub release is separate from Marketplace
+snapshot review/refresh; this session did not submit a new Marketplace
+verification request or verify that the Marketplace had refreshed its
+snapshot or preview.</li>
+<li>Two pre-existing modified handoff files were deliberately excluded
+from the release: <a
+href="/home/si/Projects/Omarchy_Plugins/Look_and_Feel/Handoffs/HANDOFF.md">the
+handoff pointer</a> and <a
+href="/home/si/Projects/Omarchy_Plugins/Look_and_Feel/Handoffs/OMARCHY_LOOK_AND_FEEL_HANDOFF_2026-10-29_1401.md">the
+preceding project handoff</a>. The pointer still names the preceding
+handoff. Preserve their existing changes and check the worktree before
+further Git operations. This new handoff is local and was created after
+the release; it was not pushed.</li>
+</ul>
+<h2 id="future-work-only-if-requested">Future work, only if
+requested</h2>
+<p>The principal open acceptance check is to operate Automatic repair On
+and Off in the real panel, verify that hand edits remain when off and
+repair resumes when on, and separately observe or safely simulate a real
+day/night transition in the actual environment. Also verify
+pending/status notices after toggling and the layout at narrow panel
+widths. These are verification gaps, not claims of known failures. Any
+Marketplace snapshot update or standard-install request is a separate
+external action; follow the user’s authorization and the current
+Marketplace process. Avoid adding unrelated window-effect controls or
+weakening Qt support merely to match competitor feature lists.</p>
+
+</article></main></body></html>
