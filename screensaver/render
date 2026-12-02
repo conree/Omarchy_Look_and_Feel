@@ -16,16 +16,37 @@ screensaver_in_focus() {
   hyprctl activewindow -j | jq -e '.class == "org.omarchy.screensaver"' >/dev/null 2>&1
 }
 
+# Every call made while waking is bounded: a stalled shell IPC call must not
+# strand the renderers. timeout signals the whole process group it starts, and
+# nothing here reads the command's output through a pipe that a stray child
+# could hold open. A call that times out counts as a failure. The commands do
+# not inherit the wake lock (fd 9): one that outlives its renderer would
+# otherwise keep the lock held and block the other monitors' renderers.
+bounded() { # bounded <seconds> <command...>
+  local seconds=$1
+  shift
+  timeout --kill-after=1s "${seconds}s" "$@" </dev/null 9>&-
+}
+
+show_cursor() {
+  bounded 2 hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null ||
+    bounded 2 hyprctl keyword cursor:invisible false &>/dev/null || true
+}
+
 close_screensaver() {
-  hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
+  show_cursor
   pkill -x ttfx 2>/dev/null
   pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
   exit 0
 }
 
+# No answer within the limit is "not secure", so the screensaver stays up.
+# omarchy-shell bounds its own IPC attempts at about 3s each; the limit here
+# only catches a call that hangs anyway. KILL reaches the whole group at once,
+# and bash's notice about it must not be drawn on the screensaver.
 lock_is_secure() {
-  omarchy-shell lock status 2>/dev/null | jq -e '.secure == true' >/dev/null
-}
+  timeout --signal=KILL 4s bash -c 'omarchy-shell lock status 2>/dev/null | jq -e ".secure == true" >/dev/null 2>&1' </dev/null 9>&-
+} 2>/dev/null
 
 # Shared by every monitor's renderer; opened once so a nested wake signal
 # cannot replace the open file and drop the lock early.
@@ -35,9 +56,13 @@ exit_screensaver() {
   [[ $mode == idle ]] || close_screensaver
   # Keep the fullscreen terminals up until the standard lock is secure.
   # One monitor requests the lock; the others wait for the same lock surface.
-  flock 9 || return 1
+  if ! flock -w 10 9; then
+    # Another renderer still holds the wake lock. On screen: stay up; the next
+    # wake tries again. Without a terminal nothing would retry, so go on.
+    [[ -t 0 ]] && return 1
+  fi
   if ! lock_is_secure; then
-    omarchy-shell lock lock >/dev/null 2>&1
+    bounded 5 omarchy-shell lock lock >/dev/null 2>&1
     local deadline=$((SECONDS + 8))
     until lock_is_secure; do
       if ((SECONDS >= deadline)); then
@@ -48,17 +73,26 @@ exit_screensaver() {
         fi
         # The terminal is gone (closed, logout), so nothing would retry.
         # Fall back to Omarchy's full lock command and keep trying briefly.
-        omarchy-system-lock >/dev/null 2>&1
+        bounded 10 omarchy-system-lock >/dev/null 2>&1
         deadline=$((SECONDS + 30))
-        until lock_is_secure || ((SECONDS >= deadline)); do sleep 0.5; done
+        until lock_is_secure; do
+          if ((SECONDS >= deadline)); then
+            # Never confirmed. Leave only this renderer; the other monitors'
+            # screensavers stay up and keep trying on their own wake.
+            show_cursor
+            exit 1
+          fi
+          sleep 0.5
+        done
         break
       fi
       sleep 0.1
     done
   fi
+  # The lock is confirmed secure from here on.
   # The regular system command also locks 1Password and cleans up the saver.
   trap '' SIGINT SIGTERM SIGHUP SIGQUIT
-  omarchy-system-lock >/dev/null 2>&1
+  bounded 10 omarchy-system-lock >/dev/null 2>&1
   close_screensaver
 }
 
@@ -100,7 +134,7 @@ while true; do
 
   ttfx -i ~/.config/omarchy/branding/screensaver.txt \
     --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c \
-    --no-eol --no-restore-cursor "${effect_args[@]}" &
+    --no-eol --no-restore-cursor "${effect_args[@]}" 9>&- &
 
   while pgrep -t "${tty#/dev/}" -x ttfx >/dev/null; do
     if read -n1 -t 1 || ! screensaver_in_focus ||
