@@ -76,6 +76,22 @@ Gaps:
   commit the Marketplace will verify (and whether a new tag or request is
   needed) is the maintainer's and owner's call; not decided in this session.
 
+## Owner instruction for GitHub work
+
+Stated by the owner on 2026-12-02, after the email-reply problem above: they are
+not familiar with GitHub's web interface, and instructions must be explicit and
+correct.
+
+- Offer to carry out GitHub actions (comment, edit, delete, issue form) directly
+  and wait for a yes, rather than handing them over as manual steps.
+- Do not suggest replying to a GitHub notification by email for formatted text.
+- If the owner must act on a page: one link, numbered steps, the exact label and
+  position of each control, the expected result, and what not to click. Give
+  only steps that have been verified for the case at hand; say so beforehand if
+  a step is unverified.
+- After posting or editing on GitHub, check the rendered result, not only the
+  stored text.
+
 ## Next steps
 
 1. Watch #14718 for HANCORE-linux's answer to the reply.
