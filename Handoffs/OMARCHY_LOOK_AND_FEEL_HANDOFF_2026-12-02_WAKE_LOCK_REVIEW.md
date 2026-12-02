@@ -64,12 +64,11 @@ Gaps:
 ## Marketplace status
 
 - Reply posted on #14718, naming `383aa29`:
-  https://github.com/omacom/omarchy-plugin-marketplace/issues/14718#issuecomment-7342432034
-  It was first sent as an email reply, which collapsed the lists and appended
-  the quoted notification with its notification/unsubscribe token links. The
-  comment body was then replaced with the clean text. The original text remains
-  in the comment's edit history unless the owner deletes that revision on the
-  page.
+  https://github.com/omacom/omarchy-plugin-marketplace/issues/14718#issuecomment-7348721604
+  A first attempt by email reply collapsed the lists, showed the Markdown
+  unrendered, and appended the quoted notification with its
+  notification/unsubscribe token links. That comment was deleted, with its edit
+  history, and the clean text posted as a new comment.
 - #14718 (0.3.6 request) and #15457 (0.3.7 request, target `23b5877`) are both
   open with labels `validated`, `security-review-required`, `plugin-update`.
   Neither is approved or published.
