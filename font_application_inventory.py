@@ -92,6 +92,18 @@ APP_OVERRIDES: dict[str, dict[str, object]] = {
         "localEvidence": ["Default profile font keys are inspected without copying the browser Preferences file into the inventory."],
         "review": "profile-preferences-inspected; site-css-remains-independent",
     },
+    "google-chrome.desktop": {
+        "framework": "Chromium browser",
+        "monospaceUse": "web-content-fixed-width",
+        "fontRoles": ["browser-ui-system", "web-standard-font", "web-monospace-font"],
+        "controlPoints": [
+            "~/.config/google-chrome/Default/Preferences: webkit.webprefs.fonts and default_font_size",
+            "Chrome profile Preferences: webkit.webprefs.fonts and default_font_size",
+            "Site CSS can override browser defaults; browser chrome is a separate surface.",
+        ],
+        "localEvidence": ["Default profile font keys are inspected without copying the browser Preferences file into the inventory."],
+        "review": "profile-preferences-inspected; site-css-remains-independent",
+    },
     "com.obsproject.Studio.desktop": {
         "framework": "Qt 6 application",
         "monospaceUse": "not-primary-in-default-ui",

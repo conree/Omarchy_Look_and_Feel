@@ -106,8 +106,11 @@ FILE_TARGETS: dict[str, str] = {
     "flea-ui-state": ((_state_home_rel / "flea" / "ui.json").as_posix()
                        if _state_home_rel is not None else str(_state_home / "flea" / "ui.json")),
     "brave-default-preferences": (_configured_home_rel / "BraveSoftware" / "Brave-Browser" / "Default" / "Preferences").as_posix(),
+    "chrome-default-preferences": (_configured_home_rel / "google-chrome" / "Default" / "Preferences").as_posix(),
     "mailcraft-appearance": (_configured_home_rel / "mailcraft" / "appearance.json").as_posix(),
 }
+# Browser profiles written offline (see browser_font_actions.BROWSERS).
+BROWSER_FONT_TARGETS = ("brave-default-preferences", "chrome-default-preferences")
 # Profile discovery returns no target when selection is ambiguous.
 from mail_font_adapters import writable_betterbird_profile
 _betterbird_prefs = writable_betterbird_profile()
@@ -354,7 +357,7 @@ def _fsync_dir(directory: Path) -> None:
 def _atomic_write(path: Path, payload: bytes, mode: int) -> None:
     from managed_preferences import guard_paths
     guard_paths([path])
-    if path.name == "Preferences" and str(path.relative_to(_home())) == FILE_TARGETS.get("brave-default-preferences"):
+    if path.name == "Preferences" and str(path.relative_to(_home())) in {FILE_TARGETS.get(t) for t in BROWSER_FONT_TARGETS}:
         from browser_font_actions import assert_closed_default
         assert_closed_default(path)
     parent = path.parent
@@ -544,7 +547,7 @@ def _journal_targets(journal: dict[str, object]) -> list[dict[str, object]]:
             from app_font_actions import validate_mail_font_values
             validate_mail_font_values(item["mailFontsAfter"])
         if "browserFontsAfter" in item:
-            if target_id != "brave-default-preferences":
+            if target_id not in BROWSER_FONT_TARGETS:
                 raise TransactionError("browser font metadata on an unrelated target")
             from browser_font_actions import validate
             validate(item["browserFontsAfter"])
@@ -957,12 +960,14 @@ def apply_file_targets(target_contents: Mapping[str, bytes], *, label: str,
             current_mail = paths["betterbird-prefs"].read_text(encoding="utf-8")
             target_contents["betterbird-prefs"] = merge_mail_fonts(current_mail, wanted).encode()
             _target_paths(target_contents)  # Recheck size/path limits after the fresh merge.
-        if "brave-default-preferences" in target_contents:
+        for browser_target in BROWSER_FONT_TARGETS:
+            if browser_target not in target_contents:
+                continue
             from browser_font_actions import values, merge
             target_contents = dict(target_contents)
-            wanted = values(json.loads(target_contents["brave-default-preferences"]))
-            current_browser = json.loads(paths["brave-default-preferences"].read_text())
-            target_contents["brave-default-preferences"] = (json.dumps(merge(current_browser, wanted), ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+            wanted = values(json.loads(target_contents[browser_target]))
+            current_browser = json.loads(paths[browser_target].read_text())
+            target_contents[browser_target] = (json.dumps(merge(current_browser, wanted), ensure_ascii=False, separators=(",", ":")) + "\n").encode()
             _target_paths(target_contents)
         desktop_snapshot = None
         if desktop_font_values is not None:
@@ -1025,7 +1030,7 @@ def apply_file_targets(target_contents: Mapping[str, bytes], *, label: str,
                 if target_id == "betterbird-prefs":
                     from app_font_actions import mail_font_values
                     entry["mailFontsAfter"] = mail_font_values(payload.decode("utf-8"))
-                if target_id == "brave-default-preferences":
+                if target_id in BROWSER_FONT_TARGETS:
                     from browser_font_actions import values
                     entry["browserFontsAfter"] = values(json.loads(payload))
                 journal["currentTarget"] = target_id
@@ -1040,9 +1045,10 @@ def apply_file_targets(target_contents: Mapping[str, bytes], *, label: str,
             if desktop_snapshot is not None:
                 import desktop_fonts
                 desktop_fonts.apply(desktop_snapshot)
-            if "brave-default-preferences" in paths:
-                from browser_font_actions import assert_closed_default
-                assert_closed_default(paths["brave-default-preferences"])
+            for browser_target in BROWSER_FONT_TARGETS:
+                if browser_target in paths:
+                    from browser_font_actions import assert_closed_default
+                    assert_closed_default(paths[browser_target])
             guard_paths(paths.values())
             journal["state"] = "committed"
             journal["committedAt"] = datetime.now(timezone.utc).isoformat()

@@ -296,7 +296,8 @@ def guard_paths(paths):
     from transaction import FILE_TARGETS
     wanted = Path.home() / FILE_TARGETS['typora-profile']
     office = Path.home() / FILE_TARGETS['onlyoffice-settings']
-    offline = {wanted, office, Path.home() / FILE_TARGETS['brave-default-preferences']}
+    from browser_font_actions import TARGETS as BROWSER_TARGETS
+    offline = {wanted, office, *(Path.home() / FILE_TARGETS[t] for t in BROWSER_TARGETS)}
     for path in paths:
         if AUTOMATIC.get() and Path(path) in offline:
             raise RuntimeError('An offline application profile needs an explicit Apply or Undo while its application stays closed.')

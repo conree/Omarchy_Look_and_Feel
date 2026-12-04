@@ -4,6 +4,33 @@ from pathlib import Path
 import copy,json,os,re,socket,stat
 import subprocess
 
+# Chromium-family browsers whose default profile fonts are managed, all with the
+# same Preferences schema: display name, file target, and launcher ids.
+BROWSERS = (
+    ('Brave', 'brave-default-preferences', ('brave-browser.desktop',)),
+    ('Chrome', 'chrome-default-preferences', ('google-chrome.desktop', 'com.google.Chrome.desktop')),
+)
+TARGETS = tuple(target for _name, target, _ids in BROWSERS)
+
+
+def installed(desktop_ids):
+    """The managed browsers whose launcher is present, in table order."""
+    return [(name, target) for name, target, ids in BROWSERS if any(i in desktop_ids for i in ids)]
+
+
+def name_for(path):
+    """The browser that owns a Preferences path, for messages."""
+    from transaction import FILE_TARGETS, _home
+    try:
+        rel = str(Path(path).relative_to(_home()))
+    except ValueError:
+        return 'the browser'
+    for name, target, _ids in BROWSERS:
+        if FILE_TARGETS.get(target) == rel:
+            return name
+    return 'the browser'
+
+
 FIELDS = {
     'standard': ('webkit','webprefs','fonts','standard','Zyyy'),
     'serif': ('webkit','webprefs','fonts','serif','Zyyy'),
@@ -16,7 +43,8 @@ FIELDS = {
 
 def family_notes(system_family, terminal_family, desktop_ids):
     """Explain Chromium's first-family-only menu without changing font faces."""
-    if 'brave-browser.desktop' not in desktop_ids:
+    browsers = [name for name, _target in installed(desktop_ids)]
+    if not browsers:
         return []
     try:
         result = subprocess.run(['fc-list', ':scalable=true', '--format', '%{family[0]}\t%{family}\n'],
@@ -29,8 +57,9 @@ def family_notes(system_family, terminal_family, desktop_ids):
             if separator:
                 primary.add(first)
                 aliases.update(names.split(','))
-        return [f'Brave may display Custom for {family} in its font menu. '
+        return [f'{name} may display Custom for {family} in its font menu. '
                 'The selected font family name is preserved.'
+                for name in browsers
                 for family in dict.fromkeys((system_family, terminal_family))
                 if family in aliases and family not in primary]
     except (OSError, subprocess.SubprocessError, UnicodeError):
@@ -119,7 +148,8 @@ def probable_stale_lock(path):
 
 def busy_reason(path):
     if probable_stale_lock(path):
-        return ('Brave appears to have a stale profile lock. Open Brave normally, '
+        name = name_for(path)
+        return (f'{name} appears to have a stale profile lock. Open {name} normally, '
                 'fully quit it, then Apply again.')
     return 'Save work and close the browser, then keep it closed while applying its font defaults.'
 
@@ -151,21 +181,28 @@ def lock_paths(paths):
 
 
 def build(system_family,system_size,terminal_family,terminal_size,desktop_ids):
-    if 'brave-browser.desktop' not in desktop_ids:return {},[]
+    targets,pending={},[]
+    for name,target in installed(desktop_ids):
+        found,waiting=_build_one(name,target,system_family,system_size,terminal_family,terminal_size)
+        targets.update(found);pending.extend(waiting)
+    return targets,pending
+
+
+def _build_one(name,target,system_family,system_size,terminal_family,terminal_size):
     from transaction import FILE_TARGETS
     from global_font_actions import HOME,_read
-    path=HOME/FILE_TARGETS['brave-default-preferences']
-    if not path.is_file():return {},[{'app':'Brave','action':'profile-unresolved','reason':'The supported default browser profile was not found.'}]
+    path=HOME/FILE_TARGETS[target]
+    if not path.is_file():return {},[{'app':name,'action':'profile-unresolved','reason':'The supported default browser profile was not found.'}]
     state=path.parent.parent/'Local State'
     if state.is_file():
         state_data=json.loads(_read(state))
         if not isinstance(state_data,dict) or not isinstance(state_data.get('profile',{}),dict):
             raise ValueError('unsupported browser profile metadata')
         last=state_data.get('profile',{}).get('last_used','Default')
-        if last!='Default':return {},[{'app':'Brave','action':'profile-unresolved','reason':'The selected browser profile needs a reviewed font adapter.'}]
+        if last!='Default':return {},[{'app':name,'action':'profile-unresolved','reason':'The selected browser profile needs a reviewed font adapter.'}]
     data=json.loads(_read(path))
     selected={'standard':system_family,'serif':system_family,'sansserif':system_family,'fixed':terminal_family,
               'size':round(system_size*96/72),'fixed_size':round(terminal_size*96/72)}
     if values(data) == selected:return {},[]
-    if busy(path):return {},[{'app':'Brave','action':'close-and-apply','reason':busy_reason(path)}]
-    return {'brave-default-preferences':(json.dumps(merge(data,selected),ensure_ascii=False,separators=(',',':'))+'\n').encode()},[]
+    if busy(path):return {},[{'app':name,'action':'close-and-apply','reason':busy_reason(path)}]
+    return {target:(json.dumps(merge(data,selected),ensure_ascii=False,separators=(',',':'))+'\n').encode()},[]

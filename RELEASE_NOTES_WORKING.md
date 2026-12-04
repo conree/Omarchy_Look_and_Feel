@@ -42,6 +42,12 @@ verification gaps; the candidate summary above reflects subsequent reports.
 
 ## Changes in progress
 
+- Google Chrome's webpage fonts are managed like Brave's: the browser adapter
+  (`browser_font_actions.py`) now takes Brave and Chrome from one table, with
+  the same closed-browser checks, stale-lock diagnosis, selected-profile check
+  and Undo. `check_browser_fonts.py` runs its full scenario for both browsers
+  and for both installed together. Live acceptance with Chrome is pending.
+
 - **Unresolved app audits blocked all font changes and later Apply steps.**
   An unresolved audit no longer causes the font controller to return early;
   other blockers are recorded below. Independently tested with an unresolved audit in an

@@ -450,23 +450,28 @@ def audit_appearance(expected: dict[str, Any], app_inventory: dict[str, Any] | N
                              f"{typora_path}: no explicit writing-canvas point size means app/theme default",
                              pending_restart=False))
 
-    brave_path = _config_home() / "BraveSoftware/Brave-Browser/Default/Preferences"
-    if "brave-browser.desktop" in visible_ids:
-        brave = _json_file(brave_path)
+    for browser_name, browser_rel, browser_ids in (
+        ("Brave", "BraveSoftware/Brave-Browser/Default/Preferences", ("brave-browser.desktop",)),
+        ("Chrome", "google-chrome/Default/Preferences", ("google-chrome.desktop", "com.google.Chrome.desktop")),
+    ):
+        if not any(i in visible_ids for i in browser_ids):
+            continue
+        browser_path = _config_home() / browser_rel
+        browser = _json_file(browser_path)
         for role, label, family in (
-            ("standard", "Brave web standard font family", system_family),
-            ("sansserif", "Brave web sans-serif font family", system_family),
-            ("fixed", "Brave web fixed-width font family", terminal_family),
+            ("standard", f"{browser_name} web standard font family", system_family),
+            ("sansserif", f"{browser_name} web sans-serif font family", system_family),
+            ("fixed", f"{browser_name} web fixed-width font family", terminal_family),
         ):
-            actual = _nested(brave, "webkit", "webprefs", "fonts", role, "Zyyy")
-            checks.append(_check("font", label, family, actual, f"{brave_path}: webkit.webprefs.fonts.{role}.Zyyy",
+            actual = _nested(browser, "webkit", "webprefs", "fonts", role, "Zyyy")
+            checks.append(_check("font", label, family, actual, f"{browser_path}: webkit.webprefs.fonts.{role}.Zyyy",
                                  pending_restart=False))
         for key, label, size in (
-            ("default_font_size", "Brave default web text size (CSS px; 12 pt ≈ 16 px)", editor_size_px),
-            ("default_fixed_font_size", "Brave fixed-width web text size (CSS px)", mono_size_px),
+            ("default_font_size", f"{browser_name} default web text size (CSS px; 12 pt ≈ 16 px)", editor_size_px),
+            ("default_fixed_font_size", f"{browser_name} fixed-width web text size (CSS px)", mono_size_px),
         ):
-            actual = _nested(brave, "webkit", "webprefs", key)
-            checks.append(_check("font", label, size, actual, f"{brave_path}: webkit.webprefs.{key}",
+            actual = _nested(browser, "webkit", "webprefs", key)
+            checks.append(_check("font", label, size, actual, f"{browser_path}: webkit.webprefs.{key}",
                                  pending_restart=False))
 
     if "obsidian.desktop" in visible_ids:

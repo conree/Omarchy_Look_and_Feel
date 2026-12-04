@@ -80,6 +80,7 @@ APPLICATIONS = (
     ("Terminal: Kitty", ("kitty",)),
     ("Terminal: WezTerm", ("wezterm",)),
     ("Browser: Brave", ("brave", "brave-browser")),
+    ("Browser: Chrome", ("google-chrome", "google-chrome-stable")),
 )
 
 
@@ -773,15 +774,18 @@ def apply_global_fonts(system_font_id: str, system_size: int, terminal_font_id: 
             pending.append({'app': 'Flea', 'action': 'review',
                             'reason': 'Its system text-size setting could not be safely read or updated; it was skipped.'})
     try:
-        if 'brave-browser.desktop' in desktop_ids:
-            _preflight_font_targets({'brave-default-preferences': b''})
+        import browser_font_actions
+        for _name, browser_target in browser_font_actions.installed(desktop_ids):
+            _preflight_font_targets({browser_target: b''})
         browser_targets, browser_pending = build_browser_targets(system_family, system_size, terminal_family, terminal_size, desktop_ids)
         if browser_targets:
             _preflight_font_targets(browser_targets, validate_content=True)
         targets.update(browser_targets)
         pending.extend(browser_pending)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-        pending.append({"app": "Brave", "action": "review", "reason": "Its font settings could not be safely read or updated; they were skipped."})
+        import browser_font_actions
+        for name, _target in browser_font_actions.installed(desktop_ids) or [("Browser", None)]:
+            pending.append({"app": name, "action": "review", "reason": "Its font settings could not be safely read or updated; they were skipped."})
     try:
         manual = validated_apply_status(set(targets))
     except (OSError, RuntimeError, ValueError):
@@ -803,9 +807,11 @@ def apply_global_fonts(system_font_id: str, system_size: int, terminal_font_id: 
         if parent is None:
             raise TransactionError("saved fonts have no original Apply transaction")
         targets = policy.changed_targets(targets)
-        if "brave-default-preferences" in targets:
-            del targets["brave-default-preferences"]
-            pending.append({"app": "Brave", "action": "apply-when-closed", "reason": "Close Brave and press Apply to update its saved fonts. Its profile has no application-respected external writer lock."})
+        import browser_font_actions
+        for name, _target, _ids in browser_font_actions.BROWSERS:
+            if _target in targets:
+                del targets[_target]
+                pending.append({"app": name, "action": "apply-when-closed", "reason": f"Close {name} and press Apply to update its saved fonts. Its profile has no application-respected external writer lock."})
         snapshot = desktop_fonts.capture(values)
         desktop_changed = any(row["effectiveBefore"] != row["after"] for row in snapshot)
         if desktop_changed and not targets:

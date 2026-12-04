@@ -86,6 +86,11 @@
         <td><span class="status direct">Direct config found.</span> Its independent palette and font config need an adapter. The inspected Omarchy font/size scripts do not contain a WezTerm target. Confirm config reload and rendered metrics.</td>
       </tr>
       <tr>
+        <td><strong>Google Chrome</strong><br>158</td>
+        <td>Default profile Preferences, same schema as Brave (<code>webkit.webprefs.fonts</code>, <code>default_font_size</code>). Omarchy's managed <code>BrowserThemeColor</code>/<code>BrowserColorScheme</code> policy sets the toolbar.</td>
+        <td><span class="status direct">Same adapter as Brave.</span> Written only while Chrome is closed. A Google-account sign-in may carry font settings; confirm the applied fonts survive a restart.</td>
+      </tr>
+      <tr>
         <td><strong>Brave</strong><br>1.97.59</td>
         <td>Default profile Preferences set Visby CF for standard/serif/sans-serif web fonts (15 default, 8 minimum) and Comic Code Ligatures for fixed width (12 default). A managed <code>BrowserColorScheme=device</code> policy is present. Profile metadata points to a Dracula Van Helsing theme package; the user has reported that theme extension is blocked by administrator policy, so its effective status is unconfirmed.</td>
         <td><span class="status direct">Browser preference and policy layers found.</span> Separate browser chrome from page content. Site CSS can override browser default web fonts; prove the chosen enforcement mechanism on representative sites without breaking them. Policy precedence and update persistence need validation.</td>

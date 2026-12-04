@@ -97,7 +97,7 @@ catalogs](#live-appearance-catalogs) for the full locations.
    the named app and repeat **APPLY CHANGES** before reopening it.
 
 If Qt integration needs activation, save your work, sign out and back in once,
-then reopen applications. When profile changes require closing Brave, Betterbird,
+then reopen applications. When profile changes require closing Brave, Chrome, Betterbird,
 Typora or OnlyOffice, close them **before** starting Apply or Undo and keep them
 closed until it finishes.
 
@@ -224,7 +224,7 @@ closing a window can leave it running. The notice checks process lifetime and
 settings changes, not rendered appearance, and cannot detect changes made before
 the process was first observed.
 
-Brave can display **Custom** for a selected font variant whose name is an alias,
+Brave and Chrome can display **Custom** for a selected font variant whose name is an alias,
 such as **Visby CF Medium**. Its font menu lists primary family names only. Look
 & Feel preserves the selected variant and explains this label in the font result.
 Choosing the parent **Visby CF** family instead can select its Regular face.
@@ -282,6 +282,7 @@ results: a successful file write is never proof of what an application displays.
 | Betterbird | Selected profile's interface and composition font preferences, resolved from the executable and profile compatibility metadata when the plugin loads. Ambiguous profiles remain pending; restart the shell after switching Betterbird profiles. |
 | Flea | Its Display text size is set to Follow Omarchy; the shell type tokens then supply the UI size. If Flea is running, close it and Apply again. |
 | Brave | Default profile's standard/serif/sans/fixed font preferences while closed; conflicting unpacked theme-only launch flags can be removed. Enterprise policy is never rewritten. |
+| Google Chrome | The same default-profile font preferences as Brave (`~/.config/google-chrome/Default/Preferences`), written only while Chrome is closed, with the same Undo. Its toolbar colour comes from Omarchy's browser policy, which is never rewritten. |
 | OnlyOffice | Reversible native-frame setting and launcher flag, avoiding its custom transparent frame. Apply requires closure when changing its native setting. |
 
 ### Flea opacity
@@ -367,7 +368,7 @@ does not replace unrelated font fields. Newly enabling Qt integration is deferre
 if its existing font records are malformed: save the font settings, then click **APPLY CHANGES** again.
 New files may leave empty directories after Undo.
 
-Keep Brave, Typora and OnlyOffice closed until an explicit profile Apply or Undo finishes.
+Keep Brave, Chrome, Typora and OnlyOffice closed until an explicit profile Apply or Undo finishes.
 Their closed-state checks do not provide application-respected exclusion against
 concurrent starts; periodic reconciliation never writes those offline profiles.
 Betterbird uses its native fcntl lock. A stale owned local PID lock is removed
