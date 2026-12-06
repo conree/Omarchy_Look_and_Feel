@@ -63,6 +63,9 @@ regenerate it.
 - Automatic mode needs coordinates in
   `~/.local/state/omarchy/settings/weather.json`. The file was missing, so
   Automatic stopped at the Theme step; the owner set a location in Omarchy's
-  Weather panel and Automatic now works. The panel could explain this better.
+  Weather panel and Automatic now works. Fixed in `dbd8215`: the Appearance
+  caption and README tell users to choose a town in Weather settings, and a
+  missing location gets its own error message. Live check of the caption in
+  the open panel is left to the owner.
 - Chrome: only its frame (GTK mode) follows the theme; page colours are the
   site's own.
