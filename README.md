@@ -256,7 +256,11 @@ interfaces. No Alucard, Van Helsing, user name, or particular font is required.
 When automatic repair is on (the default), the bar checks saved choices immediately
 on load and every 15 seconds while loaded, in Light, Dark and Automatic modes, even with the panel closed. It
 repairs supported configuration drift, including hand edits to managed values.
-Automatic mode also follows the solar phase while repair is on. Turning repair
+Automatic mode also follows the solar phase while repair is on. It uses the
+place saved in Omarchy's Weather settings: choose your town there, because
+automatic location detection is not saved. A nearby town is accurate to within
+minutes. Without a saved place, Theme Apply in Automatic mode stops with a
+message saying so. Turning repair
 off pauses drift correction, sunrise/sunset switching and background status
 checks; the shell font binding remains active. Explicit Apply and Undo still
 work. Themes, fonts and icons are managed;

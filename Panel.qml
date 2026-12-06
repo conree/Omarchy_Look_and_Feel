@@ -1261,7 +1261,7 @@ Panel {
                 ThemeChoice { light: true; heading: "Light theme" }
                 ThemeChoice { light: false; heading: "Dark theme" }
               }
-              Caption { Layout.fillWidth: true; Layout.maximumWidth: root.appearanceTextWidth; text: "Automatic follows local sunrise and sunset while automatic repair is on."; color: root.mutedColor; font.pixelSize: root.controlFontPixelSize - 1; visible: root.selectedThemeMode === "automatic" }
+              Caption { Layout.fillWidth: true; Layout.maximumWidth: root.appearanceTextWidth; text: "Automatic follows sunrise and sunset at the place set in Omarchy's Weather settings, while automatic repair is on. Choose your town there; automatic location detection is not saved."; color: root.mutedColor; font.pixelSize: root.controlFontPixelSize - 1; visible: root.selectedThemeMode === "automatic" }
               RowLayout {
                 Layout.fillWidth: true
                 FieldLabel { text: "Automatic repair"; Layout.fillWidth: true }

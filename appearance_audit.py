@@ -312,6 +312,10 @@ def _theme_mode_expected(mode: str, light: str, dark: str) -> tuple[str | None, 
     try:
         weather = json.loads((HOME / ".local/state/omarchy/settings/weather.json").read_text(encoding="utf-8"))
         latitude, longitude = float(weather["latitude"]), float(weather["longitude"])
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return None, ("Automatic mode needs a location: open Omarchy's Weather settings and choose your town "
+                      "(automatic location detection is not saved)")
+    try:
         zone_path = Path("/etc/localtime").resolve(strict=True)
         zoneinfo = Path("/usr/share/zoneinfo").resolve(strict=True)
         zone = zone_path.relative_to(zoneinfo).as_posix()
@@ -322,7 +326,7 @@ def _theme_mode_expected(mode: str, light: str, dark: str) -> tuple[str | None, 
         is_light = events.sunrise <= now < events.sunset
         return (light if is_light else dark), "solar schedule expected at current local time"
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError, SolarScheduleError):
-        return None, "automatic mode cannot be evaluated without valid location and time-zone settings"
+        return None, "automatic mode cannot be evaluated from the saved Weather location and the system time zone"
 
 
 def audit_appearance(expected: dict[str, Any], app_inventory: dict[str, Any] | None = None) -> dict[str, Any]:
