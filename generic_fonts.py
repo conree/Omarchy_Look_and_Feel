@@ -38,12 +38,15 @@ def status(system_family, terminal_family):
                 'reason': 'The early Fontconfig loader needs one-time administrator installation; '
                           'see README: Generic font preferences. Selected preferences are saved.'}
     try:
-        actual = []
-        for generic in ('sans-serif', 'monospace'):
-            result = subprocess.run(['fc-match', '-f', '%{family[0]}', generic],
+        # A font file can carry several family names (e.g. "Montserrat" and
+        # "Montserrat Medium"); the saved choice may be any of them.
+        matched = True
+        for generic, family in (('sans-serif', system_family), ('monospace', terminal_family)):
+            result = subprocess.run(['fc-match', '-f', '%{[]family{%{family}\n}}', generic],
                                     capture_output=True, text=True, timeout=10, check=True)
-            actual.append(result.stdout.strip())
-        if actual == [system_family, terminal_family]:
+            names = {name.strip().casefold() for name in result.stdout.splitlines()}
+            matched = matched and family.strip().casefold() in names
+        if matched:
             return None
     except (OSError, subprocess.SubprocessError):
         pass
