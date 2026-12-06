@@ -56,6 +56,34 @@ def require_offline_support(root):
         raise RuntimeError('This Omarchy version needs an offline theme-generation adapter before automatic Apply is available.')
 
 
+SPLASH_WRITER = Path('/usr/bin/omarchy-theme-set-splash-colors')
+
+
+def update_splash_colors():
+    """Run Omarchy's own boot/login/shutdown colour step, which headless
+    theme-set skips. Only through Omarchy's passwordless sudoers grant: the
+    writer otherwise falls back to a pkexec prompt, which must never appear
+    from a background refresh."""
+    tool = shutil.which('omarchy-theme-set-splash')
+    if not tool or not SPLASH_WRITER.is_file():
+        return 'unsupported'
+    import grp
+    import os
+    # Omarchy grants the write to wheel only and skips it for anyone else.
+    if os.geteuid() != 0 and 'wheel' not in {grp.getgrgid(g).gr_name for g in os.getgroups()}:
+        return 'unsupported'
+    try:
+        probe = subprocess.run(['sudo', '-n', '-l', '-l', str(SPLASH_WRITER), *['000000'] * 4],
+                               capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL, check=False)
+        if '!authenticate' not in probe.stdout:
+            return 'needs-permission'
+        result = subprocess.run([tool], capture_output=True, text=True, timeout=60,
+                                stdin=subprocess.DEVNULL, check=False)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 'failed'
+    return 'written' if result.returncode == 0 else 'failed'
+
+
 def refresh():
     from appearance_actions import CURRENT_DIR
     from application_themes import palette
@@ -106,8 +134,10 @@ def refresh():
     hyprctl = shutil.which('hyprctl')
     if hyprctl:
         _run([hyprctl, 'reload'])
+    splash_colors = update_splash_colors()
     LAST_REFRESH = {'desktopThemeVerified': True, 'shellRefreshRequested': bool(shell),
                     'terminalReload': reload_status, 'renderedAppearanceVerified': False,
+                    'splashColors': splash_colors,
                     'browserPolicyWritten': False, 'arbitraryThemeHooksRun': False}
     _atomic_write(status_path,
                   (json.dumps(LAST_REFRESH, sort_keys=True) + '\n').encode(), 0o600)

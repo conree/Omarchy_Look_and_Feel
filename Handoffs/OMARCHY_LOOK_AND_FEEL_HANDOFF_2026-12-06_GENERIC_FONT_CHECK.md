@@ -69,3 +69,50 @@ regenerate it.
   the open panel is left to the owner.
 - Chrome: only its frame (GTK mode) follows the theme; page colours are the
   site's own.
+
+## 4. Boot unlock on Omarchy 4.6: splash colours follow the theme
+
+Symptom: after switching back to Dracula Pro Nosferatu, APPLY CHANGES stopped
+at the Boot unlock step.
+
+Cause: Omarchy 4.6.0 replaced Plymouth with omarchy-splash (sway and
+Quickshell in the initramfs). It has no custom artwork, so the plugin's
+Boot unlock artwork can no longer be applied. Its colours come from
+`/boot/loader/credentials/omarchy-splash.cred` and
+`/var/lib/omarchy/login/colors`, written by `omarchy-theme-set-splash`. The
+plugin applies themes with `OMARCHY_THEME_HEADLESS=1`, which skips that step,
+so the boot and login screens kept the previous theme's colours.
+
+Fix:
+- `boot_unlock.py`: `omarchy_splash_active()` (the splash hook exists and
+  sway, seatd-launch and quickshell are installed). When it is true,
+  `capability()` reports unavailable with `omarchySplash: True`, and
+  `status()` returns early with no Undo or recovery.
+- `theme_runtime.py`: `update_splash_colors()` runs `omarchy-theme-set-splash`
+  after each theme apply, only when Omarchy's passwordless sudoers rule for
+  `omarchy-theme-set-splash-colors` is present (`sudo -n -l` probe), with stdin
+  closed and a 60 s timeout. Result: written, unsupported (tool missing or
+  user not in wheel), needs-permission or failed. Stored in
+  `LAST_REFRESH['splashColors']`.
+- `appearance_policy.py`: failed or needs-permission adds a review item,
+  "Boot, login and shutdown screens".
+- `Panel.qml`: when the splash is active, the artwork examples and Undo are
+  hidden and a note (`omarchySplashNotice`) explains the change; help text
+  updated. README updated.
+
+Checked:
+- Live: `controller.py apply-theme dark catppuccin-latte dracula-pro-nosferatu`
+  returned "written". Both colour files hold #17191b, #d2d0cb, #b3a6bc and
+  #ff7d6c; no prompt; boot images unchanged; the journal shows the write ran
+  without a password.
+- `check_boot_unlock.py`, `check_theme_runtime.py`, `check_panel_design.js`
+  (31 cases), `check_icon_panel.js` pass; qmllint shows no errors.
+- An independent reviewer agent found nothing blocking; its two minor points
+  (non-wheel users, ValueError) were fixed.
+
+Not seen: the boot and login screens after a reboot, and the panel note on
+screen. Gaps: a failed colour write is retried only on the next APPLY CHANGES;
+the tests do not cover `update_splash_colors()` yet.
+
+Backups (previous splash files and changed plugin files, with SHA256SUMS):
+`/home/si/.local/state/omarchy-look-and-feel/backups/2026-12-06-splash-colours/`.

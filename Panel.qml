@@ -149,6 +149,7 @@ Panel {
   property bool opacityActionNeedsAttention: false
   property bool fleaOpacityActionNeedsAttention: false
   readonly property bool unlockApplyAvailable: root.inventoryLoaded && !!(root.appearanceActionStatuses.unlock || {}).applyAvailable
+  readonly property bool omarchySplashActive: !!(root.appearanceActionStatuses.unlock || {}).omarchySplash
   property bool globalApplyRunning: false
   property string globalApplyStatus: ""
   property var globalApplySteps: []
@@ -1428,10 +1429,18 @@ Panel {
               RowLayout {
                 Layout.fillWidth: true
                 FieldLabel { text: "Boot unlock artwork"; Layout.fillWidth: true }
-                ActionButton { objectName: "undoBootArtworkButton"; text: "Undo"; Accessible.name: "Undo boot artwork"; quiet: true; visible: !!(root.appearanceActionStatuses.unlock || {}).undoAvailable; onClicked: root.undoAppearanceAction("unlock") }
+                ActionButton { objectName: "undoBootArtworkButton"; text: "Undo"; Accessible.name: "Undo boot artwork"; quiet: true; visible: !root.omarchySplashActive && !!(root.appearanceActionStatuses.unlock || {}).undoAvailable; onClicked: root.undoAppearanceAction("unlock") }
+              }
+              Caption {
+                objectName: "omarchySplashNotice"
+                Layout.fillWidth: true; Layout.maximumWidth: root.appearanceTextWidth
+                visible: root.omarchySplashActive
+                text: "Omarchy now draws the boot unlock screen itself and colours it from the active theme. Look & Feel updates those colours when it applies a theme; it no longer changes the boot artwork."
+                color: root.mutedColor; font.pixelSize: root.controlFontPixelSize - 1
               }
               ColumnLayout {
                 objectName: "unlockExamples"
+                visible: !root.omarchySplashActive
                 Layout.fillWidth: true; spacing: 8
                 Picker {
                   objectName: "unlockDesignPicker"
@@ -1625,7 +1634,7 @@ Panel {
             }
             Text {
               width: parent.width
-              text: "Boot unlock artwork is shown directly on the Appearance tab. Select a design to update the example. Changing the boot artwork requires administrator approval. Each current boot image is built and inspected before publication. Undo restores the saved boot files; it refuses if a system update or other change has replaced them. Boot colours are preserved. Signed/Secure Boot and custom boot layouts are currently unsupported."
+              text: "Boot unlock artwork is shown directly on the Appearance tab. Select a design to update the example. Changing the boot artwork requires administrator approval. Each current boot image is built and inspected before publication. Undo restores the saved boot files; it refuses if a system update or other change has replaced them. Boot colours are preserved. Signed/Secure Boot and custom boot layouts are currently unsupported. On Omarchy 4.6 and later, Omarchy draws the boot unlock screen itself (omarchy-splash): the artwork choice is hidden, and applying a theme updates the colours of the boot, login and shutdown screens instead."
               color: root.popupForeground
               font.family: root.fontFamily
               font.pixelSize: root.controlFontPixelSize

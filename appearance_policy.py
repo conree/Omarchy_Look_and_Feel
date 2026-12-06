@@ -255,6 +255,12 @@ def apply_theme(mode, light, dark, *, automatic=False):
     outcome["runtimeRefresh"] = theme_runtime.LAST_REFRESH
     for name in theme_runtime.LAST_REFRESH.get('terminalReload', {}).get('failed', []):
         plan.wait(name, 'reload', 'Settings saved, but the running terminal could not be refreshed; reopen it or retry Apply.')
+    splash = theme_runtime.LAST_REFRESH.get('splashColors')
+    if splash in ('failed', 'needs-permission'):
+        plan.wait('Boot, login and shutdown screens', 'review',
+                  "Theme applied, but Omarchy's boot screen colours were not updated"
+                  + (": its passwordless permission rule is missing." if splash == 'needs-permission' else
+                     "; retry Apply or run omarchy-theme-set-splash."))
     outcome.update(applicationTransaction=transaction_id, pendingApplications=plan.pending,
                    configuredSurfaces=plan.surfaces, selectionReason=reason,
                    automaticFutureSwitching='while-plugin-loaded-and-repair-enabled', renderedAppearanceVerified=False,

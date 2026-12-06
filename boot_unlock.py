@@ -14,9 +14,22 @@ LOGO = Path('/usr/share/plymouth/themes/omarchy/logo.png')
 ROOT = Path('/var/lib/omarchy-look-and-feel')
 
 
+SPLASH_HOOK = Path('/etc/initcpio/install/omarchy-splash')
+SPLASH_UNAVAILABLE = ("Omarchy themes the boot unlock screen itself (omarchy-splash), using the "
+                      "theme's colours; Look & Feel no longer changes its artwork.")
+
+
+def omarchy_splash_active():
+    """Mirror Omarchy's mkinitcpio rule: its splash replaces Plymouth when the
+    hook is installed and sway, seatd-launch and quickshell are available."""
+    return SPLASH_HOOK.is_file() and all(shutil.which(name) for name in ('sway', 'seatd-launch', 'quickshell'))
+
+
 def capability():
+    if omarchy_splash_active():
+        return {'available': False, 'omarchySplash': True, 'detail': SPLASH_UNAVAILABLE}
     missing = [name for name in ('pkexec', 'mkinitcpio', 'lsinitcpio', 'limine-entry-tool') if not shutil.which(name)]
-    return {'available': not missing and LOGO.is_file(),
+    return {'available': not missing and LOGO.is_file(), 'omarchySplash': False,
             'detail': 'Missing: '+', '.join(missing) if missing else
                       'Administrator authentication is required. The boot layout is checked before any change.'}
 
@@ -35,8 +48,13 @@ def preview_background():
 
 
 def status():
+    current = capability()
     result = {'undoAvailable': False, 'recoveryAvailable': False, 'state': 'none',
-              'applyAvailable': capability()['available']}
+              'applyAvailable': current['available'], 'omarchySplash': current['omarchySplash'],
+              'unavailableDetail': current['detail'] if current['omarchySplash'] else ''}
+    if current['omarchySplash']:
+        # Boot artwork Apply, Undo and recovery all assume the Plymouth boot image.
+        return result
     path = ROOT / f'unlock-status-{os.getuid()}.json'
     try:
         info = path.stat()

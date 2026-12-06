@@ -119,6 +119,13 @@ Use **Undo theme**, **Undo opacity**, **Undo blur**, **Undo fonts**, or the **Un
 to reverse the latest change in that section. Boot artwork has **Undo boot artwork**
 and an explicit recovery action for interrupted operations.
 
+On Omarchy 4.6 and later, Omarchy draws the boot unlock screen itself
+(`omarchy-splash`) and colours it from the theme. The boot artwork choice is then
+hidden, and each theme Apply runs Omarchy's `omarchy-theme-set-splash`, which
+updates the boot, login and shutdown screen colours. It runs only through
+Omarchy's passwordless permission rule, so no password prompt appears; without
+that rule, Applications lists the screens as needing review.
+
 Each Undo reverses one Apply and its associated automatic repairs. An earlier
 saved choice may become active again. To return through all previous plugin
 changes, repeat the relevant Undo controls while they remain available, then
