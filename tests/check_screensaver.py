@@ -66,6 +66,25 @@ assert not flag.exists() and ss.load()['enabled'] is False
 (theme / 'colors.toml').write_text('accent = "#000000"\nforeground = "#202020"\nbackground = "#ffffff"\ncolor2 = "#050505"\n')
 assert set(ss.palette().values()) <= {'ffffff', '000000'} and ss.palette()['primary'] == 'ffffff'
 
+# Every settings file the launcher gives a terminal ships with the plugin: a
+# missing one makes Ghostty open a "Configuration Errors" window (Omarchy removed
+# its own screensaver terminal files when it moved to a native screensaver).
+import re
+launch = (SOURCE / 'screensaver/launch').read_text()
+assert '$OMARCHY_PATH/default' not in launch
+configs = re.findall(r'--config(?:-file)?[= ]"\$terminals/([^"]+)"', launch)
+assert sorted(configs) == ['alacritty.toml', 'foot.ini', 'ghostty'], configs
+for name in configs:
+    assert (SOURCE / 'screensaver/terminals' / name).is_file(), name
+# Nor are there Omarchy window rules for it any more: each terminal is started
+# floating and fullscreen by the launcher itself.
+assert launch.count('[workspace $workspace; float; fullscreen]') == 2
+ghostty = shutil.which('ghostty')
+if ghostty:
+    checked = subprocess.run([ghostty, '+validate-config', f'--config-file={SOURCE / "screensaver/terminals/ghostty"}'],
+                             stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+
 ttfx = shutil.which('ttfx')
 if ttfx:
     (theme / 'colors.toml').write_text('accent = "#9580FF"\nforeground = "#F8F8F2"\nbackground = "#0B0D0F"\n')

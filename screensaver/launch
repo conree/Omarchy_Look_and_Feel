@@ -49,7 +49,11 @@ esac
 
 # The screensaver must be opaque even when the user's terminals are translucent.
 # Ghostty reads the user's config and its includes after command-line flags, so
-# start it from Omarchy's screensaver file alone and pass the font explicitly.
+# start it from the plugin's screensaver file alone and pass the font explicitly.
+# Each terminal's screensaver settings ship with the plugin (terminals/): Omarchy
+# removed its own copies when it moved to a native screensaver, and a missing
+# --config-file makes Ghostty open a "Configuration Errors" window.
+terminals="$here/terminals"
 ghostty_setting() {
   local file
   for file in "${XDG_CONFIG_HOME:-$HOME/.config}"/ghostty/look-and-feel-font.conf "${XDG_CONFIG_HOME:-$HOME/.config}"/ghostty/config; do
@@ -62,12 +66,14 @@ hypr_focus_monitor() {
   hyprctl dispatch "hl.dsp.focus({ monitor = \"$1\" })" >/dev/null 2>&1 || hyprctl dispatch focusmonitor "$1" >/dev/null
 }
 
+# Omarchy no longer has window rules for its old terminal screensaver (they went
+# with its native screensaver), so each terminal is started floating and fullscreen.
 hypr_exec() {
   local command
   printf -v command '%q ' "$@"
 
-  hyprctl dispatch "hl.dsp.exec_cmd([[[workspace $workspace] $command]])" >/dev/null 2>&1 ||
-    hyprctl dispatch exec -- "[workspace $workspace]" bash -lc "$command" >/dev/null
+  hyprctl dispatch "hl.dsp.exec_cmd([[[workspace $workspace; float; fullscreen] $command]])" >/dev/null 2>&1 ||
+    hyprctl dispatch exec -- "[workspace $workspace; float; fullscreen]" bash -lc "$command" >/dev/null
 }
 
 SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
@@ -102,14 +108,14 @@ while read -r m special; do
 
   case $terminal in
   *Alacritty*)
-    hypr_exec alacritty --class=org.omarchy.screensaver --config-file "$OMARCHY_PATH/default/alacritty/screensaver.toml" -e "$render" "$mode" "$effect"
+    hypr_exec alacritty --class=org.omarchy.screensaver --config-file "$terminals/alacritty.toml" -e "$render" "$mode" "$effect"
     ;;
   *ghostty*)
-    hypr_exec ghostty --config-default-files=false --class=org.omarchy.screensaver --config-file="$OMARCHY_PATH/default/ghostty/screensaver" \
+    hypr_exec ghostty --config-default-files=false --class=org.omarchy.screensaver --config-file="$terminals/ghostty" \
       ${font:+"--font-family=$font"} --font-size="${font_size:-18}" --background-opacity=1 -e "$render" "$mode" "$effect"
     ;;
   *foot*)
-    hypr_exec foot --app-id=org.omarchy.screensaver --config="$OMARCHY_PATH/default/foot/screensaver.ini" -e "$render" "$mode" "$effect"
+    hypr_exec foot --app-id=org.omarchy.screensaver --config="$terminals/foot.ini" -e "$render" "$mode" "$effect"
     ;;
   *kitty*)
     hypr_exec kitty --class=org.omarchy.screensaver --override font_size=18 --override window_padding_width=0 --override background_opacity=1 -e "$render" "$mode" "$effect"

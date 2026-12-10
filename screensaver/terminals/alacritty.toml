@@ -1,0 +1,13 @@
+# Alacritty settings for the Look & Feel screensaver (from Omarchy's former
+# default/alacritty/screensaver.toml, removed in Omarchy 4.5 with its native screensaver).
+[colors.primary]
+background = "0x000000"
+
+[colors.cursor]
+cursor = "0x000000"
+
+[font]
+size = 18.0
+
+[window]
+opacity = 1.0
