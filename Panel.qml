@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "FontActionResult.js" as FontActionResult
 
@@ -15,8 +16,8 @@ Panel {
   ipcTarget: ""
   manageIpc: false
 
-  readonly property color popupForeground: Color.popups.text
-  readonly property color popupBackground: Color.popups.background
+  readonly property color popupForeground: Commons.Color.popups.text
+  readonly property color popupBackground: Commons.Color.popups.background
 
   property var anchorItem: null
   property var hostWidget: null
@@ -175,9 +176,9 @@ Panel {
   readonly property var activePreview: (themes.find(function(entry) { return entry.name === root.observedTheme }) || {}).preview || ({})
   readonly property color surfaceColor: Qt.tint(popupBackground, Qt.rgba(popupForeground.r, popupForeground.g, popupForeground.b, 0.035))
   readonly property color lineColor: Qt.tint(popupBackground, Qt.rgba(popupForeground.r, popupForeground.g, popupForeground.b, 0.24))
-  readonly property color rawLabelColor: (activePreview.swatches || [])[5] || Color.accent
-  readonly property color rawBrandColor: (activePreview.swatches || [])[4] || Color.accent
-  readonly property color accentColor: readable(Color.accent)
+  readonly property color rawLabelColor: (activePreview.swatches || [])[5] || Commons.Color.accent
+  readonly property color rawBrandColor: (activePreview.swatches || [])[4] || Commons.Color.accent
+  readonly property color accentColor: readable(Commons.Color.accent)
   readonly property color labelColor: readable(rawLabelColor)
   readonly property color brandColor: readable(rawBrandColor)
   readonly property color mutedColor: readable(Qt.tint(popupBackground, Qt.rgba(popupForeground.r, popupForeground.g, popupForeground.b, 0.72)))
