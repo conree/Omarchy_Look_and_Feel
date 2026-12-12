@@ -1,6 +1,15 @@
 # Project status
 
-## Current: v0.3.7 — November 20
+## Current: v0.3.8 — December 12
+
+Answers the 2 December Marketplace finding on #14718 (that request was closed on
+12 December for no response): the README no longer suggests turning Omarchy's
+idle lock off. Also releases the work on main since v0.3.7: bounded screensaver
+wake, the screensaver's own terminal settings, Chrome webpage fonts, OmaClient,
+Omarchy 4.6 splash, generic-font and Automatic-mode fixes. See
+[release notes](RELEASE_NOTES_0.3.8.md).
+
+## Previous: v0.3.7 — November 20
 
 Adds the plugin's themed screensaver (Appearance > Screensaver) and releases the
 MailCraft appearance-file adapter and the November 14 Marketplace security fix,

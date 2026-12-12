@@ -1,4 +1,14 @@
-# Release validation — updated 2026-11-20
+# Release validation — updated 2026-12-12
+
+## Screensaver and lock fixes, Chrome webpage fonts, OmaClient — December 12, v0.3.8
+
+Isolated suite on the release working tree (2026-12-12): 44 of 45 test programs
+pass. Not run: `check_wayland_clipboard.py`, the live-session clipboard harness,
+which needs `--runtime-dir`. The idle-lock change (Marketplace #14718, 2 December
+finding) is README text only; an independent read-only review checked it against
+`screensaver/launch`, `screensaver/render`, `screensaver.py`, `BarWidget.qml` and
+Omarchy's idle service, and found no plugin code that writes `idle.lock`. No live
+test is recorded for Chrome's webpage fonts or the Omarchy 4.6 splash colour step.
 
 ## Themed screensaver, MailCraft, security fixes — November 20, v0.3.7
 

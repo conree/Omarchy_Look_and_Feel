@@ -6,21 +6,21 @@ Bring supported GTK, Qt and terminal apps together with shared themes and fonts.
 Choose light and dark themes, terminal opacity and blur, backgrounds and icons—all from one place.
 Changes are journalled, with separate **Undo** controls for each section.
 
-Version **0.3.7** · Development release · [Tested coverage](RELEASE_VALIDATION.md)
+Version **0.3.8** · Development release · [Tested coverage](RELEASE_VALIDATION.md)
 
-## New in this Release (0.3.7)
+## New in this Release (0.3.8)
 
-- **Themed screensaver**: Appearance has Screensaver controls (On/Off, idle
-  time, effect) that colour the screensaver from the active theme. See
-  [Screensaver](#screensaver).
-- **MailCraft** follows theme, interface font and App opacity through its
-  appearance file while its theme is *Follow appearance file*.
-- **Marketplace security review fixes**: the panel is created only when opened,
-  the Applications search no longer makes the shell subscribe to the clipboard
-  (paste is not available there), and every panel command whose output the
-  plugin collects is bounded by time and output.
+- **Keep Omarchy's idle lock on**: it is the lock that still holds if a
+  screensaver terminal closes before the screensaver's own lock is confirmed.
+  See [Screensaver](#screensaver).
+- **Screensaver fixes**: every call made while waking is time-limited, and the
+  screensaver ships its own terminal settings now that Omarchy no longer does.
+- **Google Chrome** webpage fonts are managed like Brave's.
+- **OmaClient** follows the desktop like MailCraft, and a font Apply reaches
+  both at once.
+- **Boot unlock** follows Omarchy 4.6's splash.
 
-See [the 0.3.7 release notes](RELEASE_NOTES_0.3.7.md) for verification and scope.
+See [the 0.3.8 release notes](RELEASE_NOTES_0.3.8.md) for verification and scope.
 
 > **Automatic repair:** by default, after you apply a choice, the loaded plugin checks saved
 > themes, fonts, icons and terminal opacity on startup and every **15 seconds**, in all modes and
@@ -325,10 +325,14 @@ effect immediately; they are not part of **APPLY CHANGES** or Undo.
 - Waking it with a key or mouse movement keeps it on screen until Omarchy's
   password lock is secure, then locks. **Preview** closes the panel and shows
   it without locking.
-- Omarchy's own idle lock (`idle.lock` in `~/.config/omarchy/shell.json`,
-  5 minutes by default) is separate. The screensaver does not start on a
-  locked screen, so choose a shorter **Start after** time or set `idle.lock`
-  to `0`; waking the screensaver locks anyway.
+- Keep Omarchy's own idle lock on; do not set `idle.lock` (in
+  `~/.config/omarchy/shell.json`, 5 minutes by default) to `0`. It is separate
+  from the screensaver, and it still locks the screen at its own time if a
+  screensaver window closes before the lock requested on wake is confirmed.
+  The screensaver does not start on a locked screen, so choose a **Start
+  after** time shorter than `idle.lock` to see it first: with the default
+  5-minute lock, 1 or 2 minutes (the screensaver's own default, 10 minutes,
+  is longer).
 
 It uses the text or picture from `omarchy branding screensaver`, runs in the
 same terminals as Omarchy's screensaver (Alacritty, Ghostty, foot or kitty),
