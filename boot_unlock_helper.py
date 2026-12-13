@@ -387,7 +387,11 @@ def execute(operation, request, uid):
                     if name in record.get(field, {}):
                         allowed.add(record[field][name])
                 if hashes([Path(name)])[name] not in allowed:
-                    raise RuntimeError('Boot files changed independently; preserving them for manual recovery')
+                    raise RuntimeError(
+                        'Boot files changed independently and were left intact. '
+                        f'Keep the journal and backups in {directory} for manual recovery '
+                        'with the current boot layout.'
+                    )
             try:
                 restore(directory, record)
             except BaseException:

@@ -17,6 +17,7 @@ ROOT = Path('/var/lib/omarchy-look-and-feel')
 SPLASH_HOOK = Path('/etc/initcpio/install/omarchy-splash')
 SPLASH_UNAVAILABLE = ("Omarchy themes the boot unlock screen itself (omarchy-splash), using the "
                       "theme's colours; Look & Feel no longer changes its artwork.")
+PENDING_STATES = ('applying', 'restoring', 'recovery_required')
 
 
 def omarchy_splash_active():
@@ -52,16 +53,17 @@ def status():
     result = {'undoAvailable': False, 'recoveryAvailable': False, 'state': 'none',
               'applyAvailable': current['available'], 'omarchySplash': current['omarchySplash'],
               'unavailableDetail': current['detail'] if current['omarchySplash'] else ''}
-    if current['omarchySplash']:
-        # Boot artwork Apply, Undo and recovery all assume the Plymouth boot image.
-        return result
     path = ROOT / f'unlock-status-{os.getuid()}.json'
     try:
         info = path.stat()
         if path.is_symlink() or info.st_uid != 0 or info.st_mode & 0o022 or info.st_size > 65536:
             return result
         saved = json.loads(path.read_text())
-        if saved.get('schemaVersion') != 2:
+        if not isinstance(saved, dict) or saved.get('schemaVersion') != 2:
+            return result
+        if current['omarchySplash']:
+            if saved.get('state') in PENDING_STATES and saved.get('recoveryAvailable') is True:
+                result.update(state=saved['state'], recoveryAvailable=True)
             return result
         result.update(saved)
         if saved.get('state') == 'committed':
@@ -79,7 +81,14 @@ def status():
 
 
 def invoke(operation, request):
-    if not capability()['available']:
+    current = capability()
+    if current['omarchySplash'] and operation == 'recover':
+        if not status()['recoveryAvailable']:
+            raise TransactionError('No interrupted Plymouth boot change needs recovery')
+        if not all(shutil.which(name) for name in ('pkexec', 'lsinitcpio')):
+            raise TransactionError('Recovering the saved boot files requires pkexec and lsinitcpio')
+        # The privileged helper checks journal ownership and current boot file hashes.
+    elif not current['available']:
         raise TransactionError('Boot artwork changes require Plymouth, pkexec, mkinitcpio and Limine')
     # Capture the complete program before authentication. A changed user-writable
     # pathname must not substitute privileged code after the user approves it.

@@ -2,6 +2,7 @@
 from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 import base64
 import hashlib
@@ -15,6 +16,50 @@ import zlib
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import boot_unlock_helper as boot
+import boot_unlock as client
+from transaction import TransactionError
+
+
+with TemporaryDirectory(prefix='laf-native-splash-recovery-') as tmp:
+    root = Path(tmp)
+    receipt = root / f'unlock-status-{os.getuid()}.json'
+    actual_stat = Path.stat
+
+    def receipt_stat(path, *args, **kwargs):
+        info = actual_stat(path, *args, **kwargs)
+        if path == receipt:
+            return SimpleNamespace(st_uid=0, st_mode=info.st_mode, st_size=info.st_size)
+        return info
+
+    with (patch.object(client, 'ROOT', root), patch.object(client, 'omarchy_splash_active', return_value=True),
+          patch.object(client.shutil, 'which', side_effect=lambda name: f'/usr/bin/{name}'),
+          patch.object(Path, 'stat', receipt_stat),
+          patch.object(client.subprocess, 'run') as privileged):
+        receipt.write_text(json.dumps({'schemaVersion': 2, 'state': 'committed', 'undoAvailable': True}))
+        assert not client.status()['undoAvailable']
+        try:
+            client.recover()
+        except TransactionError as exc:
+            assert 'No interrupted Plymouth boot change' in str(exc)
+        else:
+            raise AssertionError('Committed receipt allowed recovery')
+        privileged.assert_not_called()
+
+        receipt.write_text(json.dumps({'schemaVersion': 2, 'state': 'applying', 'recoveryAvailable': True}))
+        status = client.status()
+        assert status['omarchySplash'] and status['recoveryAvailable']
+        assert not status['applyAvailable'] and not status['undoAvailable']
+        for operation in ('apply', 'undo'):
+            try:
+                client.invoke(operation, {})
+            except TransactionError:
+                pass
+            else:
+                raise AssertionError(f'Native splash allowed {operation}')
+        privileged.assert_not_called()
+        privileged.return_value = subprocess.CompletedProcess([], 0, '{"kind":"unlock","state":"rolled_back"}', '')
+        assert client.recover()['state'] == 'rolled_back'
+        assert privileged.call_args.args[0][-1] == 'recover'
 
 
 def png(value):
@@ -92,7 +137,7 @@ except boot.BootInterrupted:sys.exit(42)
     assert not marker.exists()
 
 
-for failure in ('none','build','publish-second','stale-second','stale-checksum','drift-undo','recover'):
+for failure in ('none','build','publish-second','stale-second','stale-checksum','drift-undo','recover','recover-drift'):
     with TemporaryDirectory(prefix='laf-boot-fixture-') as tmp, ExitStack() as stack:
         root=Path(tmp); state=root/'state'; state.mkdir()
         images=root/'EFI/Linux'; images.mkdir(parents=True)
@@ -153,10 +198,20 @@ for failure in ('none','build','publish-second','stale-second','stale-checksum',
             assert {str(p):p.read_bytes() if p.exists() else None for p in paths}==after
         else:
             operation='undo'
-            if failure=='recover':
+            if failure in ('recover', 'recover-drift'):
                 journal=next((state/'unlock-transactions').glob('*/journal.json'))
                 data=json.loads(journal.read_text());data['state']='applying';journal.write_text(json.dumps(data));operation='recover'
+            if failure=='recover-drift':
+                targets[0][2].write_bytes(b'new system kernel')
+                after={str(p):p.read_bytes() if p.exists() else None for p in paths}
+                try:boot.execute(operation,{},1000)
+                except RuntimeError as e:
+                    assert str(journal.parent) in str(e) and 'manual recovery' in str(e)
+                else:raise AssertionError('Recovery overwrote a newer kernel')
+                assert {str(p):p.read_bytes() if p.exists() else None for p in paths}==after
+                assert json.loads(journal.read_text())['state']=='applying'
+                continue
             restored=boot.execute(operation,{},1000)
             assert restored['restored']=='old'
             assert {str(p):p.read_bytes() if p.exists() else None for p in paths}==baseline
-print('Boot transactions: valid/malformed PNG, descendant timeout cleanup, staged builds, partial publication rollback, stale second image, exact Undo, intervening kernel protection and interrupted recovery passed.')
+print('Boot transactions: staged builds, exact Undo, interrupted recovery, intervening kernel protection and native splash recovery passed.')

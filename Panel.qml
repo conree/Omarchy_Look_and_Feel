@@ -1472,14 +1472,19 @@ Panel {
                     text: !root.unlockDesigns.length ? "No unlock artwork available" : unlockImage.status === Image.Loading ? "Loading artwork…" : "Preview unavailable"
                   }
                 }
-                RowLayout {
-                  Layout.fillWidth: true
-                  visible: !!(root.appearanceActionStatuses.unlock || {}).recoveryAvailable
-                  ActionButton { text: "Recover boot artwork"; quiet: true; visible: !!(root.appearanceActionStatuses.unlock || {}).recoveryAvailable; onClicked: root.runAppearanceAction("unlock", ["recover-unlock"]) }
-                }
-                ResultNotice { Layout.fillWidth: true; kind: "unlock" }
                 Caption { Layout.fillWidth: true; Layout.maximumWidth: root.appearanceTextWidth; text: "Applying or undoing boot artwork requires administrator approval."; color: root.mutedColor }
               }
+              RowLayout {
+                Layout.fillWidth: true
+                visible: !!(root.appearanceActionStatuses.unlock || {}).recoveryAvailable
+                ActionButton {
+                  objectName: "recoverBootArtworkButton"
+                  text: "Recover boot artwork"
+                  quiet: true
+                  onClicked: root.runAppearanceAction("unlock", ["recover-unlock"])
+                }
+              }
+              ResultNotice { Layout.fillWidth: true; kind: "unlock" }
             }
             ColumnLayout {
               objectName: "fontsPage"
