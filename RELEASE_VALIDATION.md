@@ -1,4 +1,14 @@
-# Release validation — updated 2026-12-12
+# Release validation — updated 2026-12-18
+
+## A quieter, clearer Qt check — December 18, v0.3.9
+
+Isolated suite on the release working tree (2026-12-18): 45 of 46 test programs
+pass (39 Python, 6 JavaScript), including the new `check_qt_foreign_lines.py`
+and `check_qt_integration.py`. Not run: `check_wayland_clipboard.py`, the
+live-session clipboard harness, which needs `--runtime-dir`. `qmllint Panel.qml`
+reports no errors. Live, read-only: against the owner's real `hyprland.lua`,
+with an OmaClient window rule below the block, the Qt step gave no message and
+no write. The override message has not been seen live; the test covers it.
 
 ## Screensaver and lock fixes, Chrome webpage fonts, OmaClient — December 12, v0.3.8
 

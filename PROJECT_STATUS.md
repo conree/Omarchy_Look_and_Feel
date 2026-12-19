@@ -1,6 +1,14 @@
 # Project status
 
-## Current: v0.3.8 — December 12
+## Current: v0.3.9 — December 18
+
+The Qt check no longer says "Needs attention" for harmless lines another
+program adds below Look & Feel's block in `hyprland.lua`. It warns, naming the
+application and the line, only when a line overrides `QT_QPA_PLATFORMTHEME`, and
+**Got it** hides that warning until the lines change. See
+[release notes](RELEASE_NOTES_0.3.9.md).
+
+## Previous: v0.3.8 — December 12
 
 Answers the 2 December Marketplace finding on #14718 (that request was closed on
 12 December for no response): the README no longer suggests turning Omarchy's

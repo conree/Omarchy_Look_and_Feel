@@ -6,21 +6,18 @@ Bring supported GTK, Qt and terminal apps together with shared themes and fonts.
 Choose light and dark themes, terminal opacity and blur, backgrounds and icons—all from one place.
 Changes are journalled, with separate **Undo** controls for each section.
 
-Version **0.3.8** · Development release · [Tested coverage](RELEASE_VALIDATION.md)
+Version **0.3.9** · Development release · [Tested coverage](RELEASE_VALIDATION.md)
 
-## New in this Release (0.3.8)
+## New in this Release (0.3.9)
 
-- **Keep Omarchy's idle lock on**: it is the lock that still holds if a
-  screensaver terminal closes before the screensaver's own lock is confirmed.
-  See [Screensaver](#screensaver).
-- **Screensaver fixes**: every call made while waking is time-limited, and the
-  screensaver ships its own terminal settings now that Omarchy no longer does.
-- **Google Chrome** webpage fonts are managed like Brave's.
-- **OmaClient** follows the desktop like MailCraft, and a font Apply reaches
-  both at once.
-- **Boot unlock** follows Omarchy 4.6's splash.
+- **A quieter, clearer Qt check**: lines another program adds below Look &
+  Feel's Qt block in `hyprland.lua` no longer raise "Needs attention" unless
+  they override your Qt theme (`QT_QPA_PLATFORMTHEME`). When one does, the
+  panel names the application, quotes the line, says how to fix it, and
+  **Got it** hides the message until the lines change.
 
-See [the 0.3.8 release notes](RELEASE_NOTES_0.3.8.md) for verification and scope.
+See [the 0.3.9 release notes](RELEASE_NOTES_0.3.9.md) for verification and scope,
+and [the 0.3.8 notes](RELEASE_NOTES_0.3.8.md) for the release before.
 
 > **Automatic repair:** by default, after you apply a choice, the loaded plugin checks saved
 > themes, fonts, icons and terminal opacity on startup and every **15 seconds**, in all modes and
