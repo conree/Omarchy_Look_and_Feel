@@ -142,6 +142,7 @@ Panel {
   property string manualAppStatus: ""
   property bool manualAppActionRunning: false
   property bool manualAuditClearRunning: false
+  property bool noticeDismissRunning: false
   property string fontActionStatus: ""
   property bool fontActionRunning: false
   property bool fontUndoAvailable: false
@@ -261,6 +262,36 @@ Panel {
     if (root.hostWidget) root.hostWidget.restartApplications = data.restartApplications
   }
 
+  // "Got it" on a notice about something Look & Feel can't change: it is
+  // remembered (controller.py dismiss-notice), and not shown again until what
+  // it describes changes.
+  function dismissNotice(fingerprint) {
+    if (root.noticeDismissRunning || !fingerprint) return
+    root.noticeDismissRunning = true
+    noticeDismissProcess.fingerprint = fingerprint
+    noticeDismissProcess.command = ["/usr/bin/python3", "-B", localPath(Qt.resolvedUrl("controller.py")), "dismiss-notice", fingerprint]
+    noticeDismissProcess.running = true
+  }
+
+  function finishNoticeDismiss() {
+    var process = noticeDismissProcess
+    if (process.handled || !process.exitSeen || !process.stdoutFinished || !process.stderrFinished) return
+    process.handled = true
+    root.noticeDismissRunning = false
+    if (process.resultExitCode !== 0) return
+    var fingerprint = process.fingerprint
+    function keep(item) { return item.notice !== fingerprint }
+    var groups = Object.assign({}, root.pendingBySection)
+    Object.keys(groups).forEach(function(key) { groups[key] = (groups[key] || []).filter(keep) })
+    root.pendingBySection = groups
+    root.themeActionNeedsAttention = (groups.theme || []).length > 0
+    if (root.hostWidget)
+      root.hostWidget.reconciliationPending = (root.hostWidget.reconciliationPending || []).filter(keep)
+    if (root.globalApplyStatus === "Settings saved. Some applications need attention; see Applications."
+        && !root.fontActionNeedsAttention && !root.themeActionNeedsAttention && !root.opacityActionNeedsAttention && !root.fleaOpacityActionNeedsAttention)
+      root.globalApplyStatus = "Settings saved."
+  }
+
   function clearAuditAttention(recordsCleared) {
     function keep(item) {
       return !(item.app === "Audited applications" && item.action === "review")
@@ -323,6 +354,7 @@ Panel {
     if (action === "close-and-apply" || action === "apply-when-closed") return "Close, then click APPLY CHANGES"
     if (action === "reopen" || action === "reload") return "Reopen to see changes"
     if (action === "apply-integration") return "Click APPLY CHANGES to enable integration"
+    if (action === "foreign-lines") return "Changed by another program"
     return "Needs attention"
   }
 
@@ -1518,6 +1550,7 @@ Panel {
                     id: attentionRow; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10; spacing: 5
                     Caption { Layout.fillWidth: true; Layout.maximumWidth: Math.max(0, root.textColumnWidth - 10); text: modelData.app + " · " + root.actionTitle(modelData.action); color: root.warningColor; font.weight: Font.Medium }
                     Caption { Layout.fillWidth: true; Layout.maximumWidth: Math.max(0, root.textColumnWidth - 10); text: modelData.reason; color: root.mutedColor; font.pixelSize: root.controlFontPixelSize - 1 }
+                    ActionButton { objectName: "noticeGotIt"; text: "Got it"; quiet: true; visible: !!modelData.notice; enabled: !root.noticeDismissRunning; onClicked: root.dismissNotice(modelData.notice) }
                   }
                 }
               }
@@ -1873,6 +1906,12 @@ Panel {
   BoundedProcess {
     id: manualAppProcess
     onCompleted: root.finishManualAuditProcess(manualAppProcess, false)
+  }
+
+  BoundedProcess {
+    id: noticeDismissProcess
+    property string fingerprint: ""
+    onCompleted: root.finishNoticeDismiss()
   }
 
   BoundedProcess {

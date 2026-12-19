@@ -23,8 +23,11 @@ class Plan:
     pending: list[dict] = field(default_factory=list)
     surfaces: list[str] = field(default_factory=list)
 
-    def wait(self, app, action, reason):
-        self.pending.append({'app': app, 'action': action, 'reason': reason})
+    def wait(self, app, action, reason, notice=None):
+        item = {'app': app, 'action': action, 'reason': reason}
+        if notice:
+            item['notice'] = notice
+        self.pending.append(item)
 
 
 def read(target, missing=True):

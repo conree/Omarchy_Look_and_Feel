@@ -1072,6 +1072,16 @@ def _main(argv: list[str]) -> int:
         json.dump(result, sys.stdout, ensure_ascii=False, sort_keys=True)
         sys.stdout.write("\n")
         return 0
+    if len(argv) == 2 and argv[0] == "dismiss-notice":
+        from seen_notices import mark_seen
+        try:
+            mark_seen(argv[1])
+        except (TransactionError, OSError, ValueError) as exc:
+            print(f"The notice could not be marked as seen: {exc}", file=sys.stderr)
+            return 1
+        json.dump({"dismissed": argv[1]}, sys.stdout)
+        sys.stdout.write("\n")
+        return 0
     if argv == ["clear-manual-app-audit"]:
         try:
             clear_manual_app_registry()

@@ -47,6 +47,44 @@ def active(version):
     return os.environ.get('QT_QPA_PLATFORMTHEME', '').split(':')[0] in plugins().get(version, set())
 
 
+def foreign_lines(text):
+    """The lines another program added below Look & Feel's own Qt block, if any.
+
+    Only when the block itself is whole and untouched; anything else is not
+    another program's addition but a damaged block, and stays an error."""
+    if text.count(BEGIN) != 1 or text.count(END) != 1:
+        return None
+    at, end = text.index(BEGIN), text.index(END) + len(END)
+    if at > end or text.endswith(END):
+        return None
+    value = text[at + len(BEGIN):end - len(END)]
+    if not re.fullmatch(r'-- Applied in session: ([A-Za-z0-9_.-]{1,200})\nhl.env\("QT_QPA_PLATFORMTHEME", "(qt5ct|qt6ct)"\)\n', value):
+        return None
+    tail = text[end:]
+    return tail if tail.strip() else None
+
+
+def _shown(line, limit=120):
+    """One line of someone else's file, safe and short enough to show."""
+    clean = ''.join(ch for ch in line if ch.isprintable()).strip()
+    return clean if len(clean) <= limit else clean[:limit - 1].rstrip() + '…'
+
+
+def foreign_notice(tail, changed, where='~/.config/hypr/hyprland.lua'):
+    """What the owner is told, once, about lines another program added below the block."""
+    import hashlib
+    from datetime import datetime
+    lines = [line for line in tail.splitlines() if line.strip()]
+    first = _shown(lines[0]) if lines else ''
+    more = len(lines) - 1
+    when = datetime.fromtimestamp(changed).strftime('%-d %b at %H:%M') if changed else 'recently'
+    reason = (f'On {when}, another program added {len(lines)} line{"s" if len(lines) != 1 else ""} to '
+              f'{where} below Look & Feel\'s Qt block. They begin: “{first}”'
+              + (f' (and {more} more line{"s" if more != 1 else ""})' if more > 0 else '')
+              + '. Look & Feel has left the file as it is. Your Qt setting still works, and there is nothing you need to do.')
+    return reason, hashlib.sha256(tail.encode('utf-8')).hexdigest()
+
+
 def decode(text):
     from wezterm_blocks import _tokens
     body, selector = text, None
@@ -136,6 +174,21 @@ def prepare(plan, *, automatic):
     selected = 'qt6ct' if 'qt6ct' in common else 'qt5ct'
     try:
         raw = read('hypr-qt-integration', missing=False).decode()
+        tail = foreign_lines(raw)
+        if tail is not None:
+            # Another program's lines below the block: never rewritten here.
+            # The owner is told once what was added; after "Got it", nothing
+            # more is said until those lines change.
+            from seen_notices import seen
+            from transaction import FILE_TARGETS
+            try:
+                changed = (Path.home() / FILE_TARGETS['hypr-qt-integration']).stat().st_mtime
+            except OSError:
+                changed = None
+            reason, fingerprint = foreign_notice(tail, changed, '~/' + FILE_TARGETS['hypr-qt-integration'])
+            if fingerprint not in seen():
+                plan.wait('Qt', 'foreign-lines', reason, notice=fingerprint)
+            return None
         data = checked_config(raw)
         # Do not introduce a new desktop integration from the background timer.
         if data['integration'] is None and all(active(v) for v in available):
