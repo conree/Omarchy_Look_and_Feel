@@ -108,27 +108,45 @@ def _application_name(window_class):
     return None
 
 
-def foreign_notice(tail, changed, where='~/.config/hypr/hyprland.lua'):
-    """What the owner is told, once, about lines another program added below the block."""
-    import hashlib
-    from datetime import datetime
-    lines = [line for line in tail.splitlines() if line.strip()]
-    first = _shown(lines[0]) if lines else ''
-    more = len(lines) - 1
-    when = datetime.fromtimestamp(changed).strftime('%-d %b at %H:%M') if changed else 'recently'
-    classes = _window_classes(tail)
+def _apps_for(tail):
+    """'for OmaClient (io.github.conree.omaclient)', from the window rules in the lines, or ''."""
     apps = []
-    for window_class in classes:
+    for window_class in _window_classes(tail):
         name = _application_name(window_class)
         label = f'{name} ({window_class})' if name else window_class
         if label not in apps:
             apps.append(label)
-    about = f' for {" and ".join(apps)}' if apps else ''
-    reason = (f'On {when}, {len(lines)} line{"s" if len(lines) != 1 else ""}{about} {"were" if len(lines) != 1 else "was"} added to '
-              f'{where} below Look & Feel\'s Qt block, by something other than Look & Feel. They begin: “{first}”'
-              + (f' (and {more} more line{"s" if more != 1 else ""})' if more > 0 else '')
-              + '. Look & Feel has left the file as it is. Your Qt setting still works, and there is nothing you need to do.')
+    return f' for {" and ".join(apps)}' if apps else ''
+
+
+def override_notice(tail, changed, where='~/.config/hypr/hyprland.lua'):
+    """The warning when lines below the block set the Qt theme selector, or None.
+
+    Lines below the block that leave QT_QPA_PLATFORMTHEME alone are harmless
+    (the block's setting still holds) and are not reported at all. A later line
+    that sets it wins over the block, so that one is said plainly."""
+    import hashlib
+    from datetime import datetime
+    touching = [line for line in tail.splitlines() if 'QT_QPA_PLATFORMTHEME' in line]
+    if not touching:
+        return None
+    value = re.search(r'QT_QPA_PLATFORMTHEME["\']?\s*,\s*["\']([^"\'\n]{0,60})["\']', tail)
+    to = f' to “{_shown(value[1], 60)}”' if value else ''
+    when = datetime.fromtimestamp(changed).strftime('%-d %b at %H:%M') if changed else 'recently'
+    reason = (f'Your Qt theme is being overridden. On {when}, a line{_apps_for(tail)} was added to {where} '
+              f'below Look & Feel\'s Qt block that sets QT_QPA_PLATFORMTHEME{to}: “{_shown(touching[0])}”. '
+              'Because it comes after the block, it wins, and Qt applications will not follow your Look & Feel theme. '
+              'Remove that line, or move it above the Look & Feel block, then sign out and back in.')
     return reason, hashlib.sha256(tail.encode('utf-8')).hexdigest()
+
+
+def blocked_notice(tail, where='~/.config/hypr/hyprland.lua'):
+    """When Look & Feel must change its block but someone else's lines sit below it."""
+    lines = [line for line in tail.splitlines() if line.strip()]
+    first = _shown(lines[0]) if lines else ''
+    return (f'Look & Feel needs to update its Qt block in {where}, but {len(lines)} line{"s" if len(lines) != 1 else ""}'
+            f'{_apps_for(tail)} sit below it, beginning “{first}”. Look & Feel never rewrites lines it did not write. '
+            'Move them above the Look & Feel block, then click APPLY CHANGES again.')
 
 
 def decode(text):
@@ -222,19 +240,24 @@ def prepare(plan, *, automatic):
         raw = read('hypr-qt-integration', missing=False).decode()
         tail = foreign_lines(raw)
         if tail is not None:
-            # Another program's lines below the block: never rewritten here.
-            # The owner is told once what was added; after "Got it", nothing
-            # more is said until those lines change.
+            # Someone else's lines below the block are never rewritten here.
+            # Harmless ones (they leave the Qt selector alone) are not
+            # reported; one that overrides the selector is, until it is fixed
+            # or the owner says "Got it".
             from seen_notices import seen
             from transaction import FILE_TARGETS
+            where = '~/' + FILE_TARGETS['hypr-qt-integration']
             try:
                 changed = (Path.home() / FILE_TARGETS['hypr-qt-integration']).stat().st_mtime
             except OSError:
                 changed = None
-            reason, fingerprint = foreign_notice(tail, changed, '~/' + FILE_TARGETS['hypr-qt-integration'])
-            if fingerprint not in seen():
-                plan.wait('Qt', 'foreign-lines', reason, notice=fingerprint)
-            return None
+            notice = override_notice(tail, changed, where)
+            if notice is not None:
+                reason, fingerprint = notice
+                if fingerprint not in seen():
+                    plan.wait('Qt', 'qt-overridden', reason, notice=fingerprint)
+                return None
+            raw = raw[:len(raw) - len(tail)]
         data = checked_config(raw)
         # Do not introduce a new desktop integration from the background timer.
         if data['integration'] is None and all(active(v) for v in available):
@@ -259,9 +282,13 @@ def prepare(plan, *, automatic):
         session = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE', '')
         if not re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', session):
             raise ValueError('Apply Qt integration from the active Omarchy desktop session.')
+        if tail is not None and (previous or {}).get('selector') != selected:
+            plan.wait('Qt', 'move-lines', blocked_notice(tail, where))
+            return None
         data['integration'] = previous if (previous or {}).get('selector') == selected else {'selector': selected, 'session': session}
-        plan.targets['hypr-qt-integration'] = encode(data).encode()
-        plan.surfaces.append('Qt desktop integration for the next login')
+        if tail is None:
+            plan.targets['hypr-qt-integration'] = encode(data).encode()
+            plan.surfaces.append('Qt desktop integration for the next login')
         if data['integration']['session'] == session or not all(active(v) for v in available):
             plan.wait('Qt', 'login', 'Qt integration is saved. Sign out and back in once so launchers and newly opened Qt applications use it.')
         return selected

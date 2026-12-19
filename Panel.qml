@@ -354,7 +354,8 @@ Panel {
     if (action === "close-and-apply" || action === "apply-when-closed") return "Close, then click APPLY CHANGES"
     if (action === "reopen" || action === "reload") return "Reopen to see changes"
     if (action === "apply-integration") return "Click APPLY CHANGES to enable integration"
-    if (action === "foreign-lines") return "Changed by another program"
+    if (action === "qt-overridden") return "Your Qt theme is overridden"
+    if (action === "move-lines") return "Move the lines, then click APPLY CHANGES"
     return "Needs attention"
   }
 

@@ -1,4 +1,4 @@
-"""Lines another program adds below the Qt block: said once, plainly, never rewritten."""
+"""Someone else's lines below the Qt block: harmless ones are not reported; an override is, plainly."""
 from pathlib import Path
 import os
 import subprocess
@@ -20,56 +20,63 @@ import controller
 
 path = Path.home() / tx.FILE_TARGETS['hypr-qt-integration']
 path.parent.mkdir(parents=True, exist_ok=True)
-block = ('\n-- Look and Feel Qt integration BEGIN\n-- Applied in session: test-session\n'
-         'hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")\n-- Look and Feel Qt integration END\n')
-base = 'require("default.hypr.omarchy")\n' + block
-added = '\n-- A reminder box: float it.\no.window({ class = "^org\\\\.example\\\\.mail$" }, { float = true })\n'
 apps = Path(os.environ['XDG_DATA_HOME']) / 'applications'
 apps.mkdir(parents=True)
 (apps / 'org.example.mail.desktop').write_text('[Desktop Entry]\nType=Application\nName=Example Mail\nExec=true\n')
-path.write_text(base + added)
+block = ('\n-- Look and Feel Qt integration BEGIN\n-- Applied in session: other-session\n'
+         'hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")\n-- Look and Feel Qt integration END\n')
+base = 'require("default.hypr.omarchy")\n' + block
+harmless = '\n-- A reminder box: float it.\no.window({ class = "^org\\\\.example\\\\.mail$" }, { float = true })\n'
+override = '\n-- Example Mail wants its own look.\no.window({ class = "^org\\\\.example\\\\.mail$" }, {})\nhl.env("QT_QPA_PLATFORMTHEME", "kde")\n'
 plugins = {5: {'qt5ct', 'qt6ct'}, 6: {'qt6ct', 'qt5ct'}}
 
 # Only another program's lines after a whole block count; a damaged block does not.
-assert qt.foreign_lines(base + added) == added
+assert qt.foreign_lines(base + harmless) == harmless
 assert qt.foreign_lines(base) is None
-assert qt.foreign_lines(base.replace('qt6ct', 'other') + added) is None
-assert qt.foreign_lines(base + added + block) is None
+assert qt.foreign_lines(base.replace('qt6ct', 'other') + harmless) is None
+assert qt.foreign_lines(base + harmless + block) is None
 
-with patch.object(qt, 'plugins', return_value=plugins):
-    # Said plainly: when, where, what was added; nothing rewritten.
+with patch.object(qt, 'plugins', return_value=plugins), patch.object(qt, 'active', return_value=True):
+    # Harmless lines below the block: nothing said, nothing rewritten, the block still counts.
+    path.write_text(base + harmless)
+    before = path.read_bytes()
+    for automatic in (True, False):
+        plan = themes.Plan()
+        assert qt.prepare(plan, automatic=automatic) == 'qt6ct'
+        assert plan.pending == [] and not plan.targets and path.read_bytes() == before
+
+    # The block must change but someone else's lines are below it: asked to move them, never rewritten.
+    path.write_text((base + harmless).replace('qt6ct', 'qt5ct'))
     before = path.read_bytes()
     plan = themes.Plan()
-    assert qt.prepare(plan, automatic=False) is None
-    assert not plan.targets and path.read_bytes() == before
+    assert qt.prepare(plan, automatic=False) is None and not plan.targets and path.read_bytes() == before
     item, = plan.pending
-    assert item['action'] == 'foreign-lines' and len(item['notice']) == 64
-    reason = item['reason']
-    assert 'hyprland.lua' in reason and 'A reminder box' in reason
-    assert 'for Example Mail (org.example.mail)' in reason, reason
-    assert '(and 1 more line)' in reason and 'nothing you need to do' in reason
+    assert item['action'] == 'move-lines' and 'for Example Mail (org.example.mail)' in item['reason'], item
 
-    # The background check says the same, until "Got it".
+    # A line below the block that sets the selector: said plainly, with the app and the value.
+    path.write_text(base + override)
+    before = path.read_bytes()
     plan = themes.Plan()
-    qt.prepare(plan, automatic=True)
-    assert plan.pending == [item]
+    assert qt.prepare(plan, automatic=True) is None and not plan.targets and path.read_bytes() == before
+    item, = plan.pending
+    assert item['action'] == 'qt-overridden' and len(item['notice']) == 64
+    reason = item['reason']
+    assert 'Your Qt theme is being overridden' in reason and 'for Example Mail (org.example.mail)' in reason, reason
+    assert 'QT_QPA_PLATFORMTHEME to “kde”' in reason and 'hyprland.lua' in reason and 'Remove that line' in reason
+
+    # "Got it" hides it until those lines change.
     assert controller._main(['dismiss-notice', item['notice']]) == 0
     plan = themes.Plan()
-    assert qt.prepare(plan, automatic=True) is None and plan.pending == [] and not plan.targets
-
-    # Changed again: said again, once.
-    path.write_text(base + added + 'o.window({ class = "y" }, { float = true })\n')
+    assert qt.prepare(plan, automatic=True) is None and plan.pending == []
+    path.write_text(base + override + '-- again\n')
     plan = themes.Plan()
-    qt.prepare(plan, automatic=False)
-    assert [p['action'] for p in plan.pending] == ['foreign-lines'] and plan.pending[0]['notice'] != item['notice']
+    qt.prepare(plan, automatic=True)
+    assert [p['action'] for p in plan.pending] == ['qt-overridden'] and plan.pending[0]['notice'] != item['notice']
 
-# A shown line is printable and short; a fingerprint that isn't one is refused.
-long = '\n' + '\x1b[31m' + 'x' * 500 + '\n'
-reason, _ = qt.foreign_notice(long, None)
-assert '\x1b' not in reason and '…' in reason and len(reason) < 400
+# What is shown of someone else's line is printable and short; a fingerprint that isn't one is refused.
+reason, _ = qt.override_notice('\nhl.env("QT_QPA_PLATFORMTHEME", "\x1b[31m' + 'x' * 500 + '")\n', None)
+assert '\x1b' not in reason and '…' in reason and len(reason) < 800
+assert qt.override_notice('\no.window({ class = "^unknown\\\\.app$" }, {})\n', None) is None
 assert controller._main(['dismiss-notice', 'not-a-fingerprint']) == 1
 assert seen_notices.seen() >= {item['notice']}
-# A class no launcher has is named as it is.
-reason, _ = qt.foreign_notice('\no.window({ class = "^unknown\\\\.app$" }, {})\n', None)
-assert 'for unknown.app was added' in reason, reason
 print('qt foreign lines: ok')
