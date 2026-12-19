@@ -70,6 +70,44 @@ def _shown(line, limit=120):
     return clean if len(clean) <= limit else clean[:limit - 1].rstrip() + '…'
 
 
+def _window_classes(tail):
+    """Window classes the added lines are about (`class = "…"` in a window rule)."""
+    found = []
+    for pattern in re.findall(r'\bclass\s*=\s*"((?:[^"\\\n]|\\.){1,200})"', tail)[:8]:
+        plain = pattern.replace('\\\\', '\\').replace('\\.', '.').strip('^$')
+        if re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', plain) and plain not in found:
+            found.append(plain)
+    return found
+
+
+def _application_name(window_class):
+    """The installed application that opens windows of this class, by its launcher."""
+    from configparser import ConfigParser, Error
+    data_home = os.environ.get('XDG_DATA_HOME') or str(Path.home() / '.local/share')
+    roots = [data_home] + (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+    wanted = window_class.lower()
+    for root in roots[:16]:
+        folder = Path(root) / 'applications'
+        try:
+            entries = sorted(folder.glob('*.desktop'))[:2000]
+        except OSError:
+            continue
+        for entry in entries:
+            try:
+                if entry.stat().st_size > 64 * 1024:
+                    continue
+                parser = ConfigParser(interpolation=None, strict=False)
+                parser.read_string(entry.read_text('utf-8', errors='replace'))
+                section = parser['Desktop Entry']
+            except (OSError, Error, KeyError, UnicodeError):
+                continue
+            if wanted in {entry.stem.lower(), section.get('StartupWMClass', '').strip().lower()}:
+                name = _shown(section.get('Name', ''), 60)
+                if name:
+                    return name
+    return None
+
+
 def foreign_notice(tail, changed, where='~/.config/hypr/hyprland.lua'):
     """What the owner is told, once, about lines another program added below the block."""
     import hashlib
@@ -78,8 +116,16 @@ def foreign_notice(tail, changed, where='~/.config/hypr/hyprland.lua'):
     first = _shown(lines[0]) if lines else ''
     more = len(lines) - 1
     when = datetime.fromtimestamp(changed).strftime('%-d %b at %H:%M') if changed else 'recently'
-    reason = (f'On {when}, another program added {len(lines)} line{"s" if len(lines) != 1 else ""} to '
-              f'{where} below Look & Feel\'s Qt block. They begin: “{first}”'
+    classes = _window_classes(tail)
+    apps = []
+    for window_class in classes:
+        name = _application_name(window_class)
+        label = f'{name} ({window_class})' if name else window_class
+        if label not in apps:
+            apps.append(label)
+    about = f' for {" and ".join(apps)}' if apps else ''
+    reason = (f'On {when}, {len(lines)} line{"s" if len(lines) != 1 else ""}{about} {"were" if len(lines) != 1 else "was"} added to '
+              f'{where} below Look & Feel\'s Qt block, by something other than Look & Feel. They begin: “{first}”'
               + (f' (and {more} more line{"s" if more != 1 else ""})' if more > 0 else '')
               + '. Look & Feel has left the file as it is. Your Qt setting still works, and there is nothing you need to do.')
     return reason, hashlib.sha256(tail.encode('utf-8')).hexdigest()

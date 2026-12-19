@@ -23,7 +23,10 @@ path.parent.mkdir(parents=True, exist_ok=True)
 block = ('\n-- Look and Feel Qt integration BEGIN\n-- Applied in session: test-session\n'
          'hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")\n-- Look and Feel Qt integration END\n')
 base = 'require("default.hypr.omarchy")\n' + block
-added = '\n-- OmaClient\'s reminder box: float it.\no.window({ class = "x" }, { float = true })\n'
+added = '\n-- A reminder box: float it.\no.window({ class = "^org\\\\.example\\\\.mail$" }, { float = true })\n'
+apps = Path(os.environ['XDG_DATA_HOME']) / 'applications'
+apps.mkdir(parents=True)
+(apps / 'org.example.mail.desktop').write_text('[Desktop Entry]\nType=Application\nName=Example Mail\nExec=true\n')
 path.write_text(base + added)
 plugins = {5: {'qt5ct', 'qt6ct'}, 6: {'qt6ct', 'qt5ct'}}
 
@@ -42,7 +45,8 @@ with patch.object(qt, 'plugins', return_value=plugins):
     item, = plan.pending
     assert item['action'] == 'foreign-lines' and len(item['notice']) == 64
     reason = item['reason']
-    assert 'hyprland.lua' in reason and "OmaClient's reminder box" in reason
+    assert 'hyprland.lua' in reason and 'A reminder box' in reason
+    assert 'for Example Mail (org.example.mail)' in reason, reason
     assert '(and 1 more line)' in reason and 'nothing you need to do' in reason
 
     # The background check says the same, until "Got it".
@@ -65,4 +69,7 @@ reason, _ = qt.foreign_notice(long, None)
 assert '\x1b' not in reason and '…' in reason and len(reason) < 400
 assert controller._main(['dismiss-notice', 'not-a-fingerprint']) == 1
 assert seen_notices.seen() >= {item['notice']}
+# A class no launcher has is named as it is.
+reason, _ = qt.foreign_notice('\no.window({ class = "^unknown\\\\.app$" }, {})\n', None)
+assert 'for unknown.app was added' in reason, reason
 print('qt foreign lines: ok')
